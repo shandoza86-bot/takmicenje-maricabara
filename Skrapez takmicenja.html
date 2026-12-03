@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>ООСР Скрапеж Пожега - Такмичења</title>
+<style>
+  :root { --card-alpha: 0.90; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  html, body { margin: 0; padding: 0; min-height: 100vh; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #1e293b; }
+  body { padding-bottom: 50px; background: transparent; }
+  .fishing-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; background: linear-gradient(160deg, #06283D 0%, #0E4D64 48%, #1B4332 100%); background-size: cover; background-position: center; }
+  .bg-pattern-layer { position: absolute; inset: 0; background-image: url('./skrapez_transparent.png'); background-size: 115px 115px; background-repeat: repeat; opacity: 0.24; pointer-events: none; }
+  .theme-dot { width: 32px; height: 32px; border-radius: 50%; border: 2.5px solid #ffffff; box-shadow: 0 2px 6px rgba(0,0,0,0.35); cursor: pointer; }
+  .hd, .nv, .bx { position: relative; z-index: 1; }
+  .hd { background: linear-gradient(90deg, rgba(6, 40, 61, 0.96), rgba(15, 23, 42, 0.96), rgba(27, 67, 50, 0.96)); color: #fff; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 2px solid rgba(56, 189, 248, 0.35); box-shadow: 0 4px 16px rgba(0,0,0,0.3); }
+  .hd-left { display: flex; flex-direction: column; gap: 5px; }
+  .hd-title { font-weight: 900; font-size: 14.5px; cursor: pointer; text-decoration: underline dotted rgba(255,255,255,0.45); }
+  .yr-box { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .yr-sel { padding: 5px 7px; font-size: 12.5px; font-weight: 800; border-radius: 7px; border: 1px solid #38bdf8; background: #0f172a; color: #fff; }
+  .yr-btn { padding: 5px 8px; font-size: 11.5px; font-weight: 800; border-radius: 7px; border: none; background: #0284c7; color: #fff; cursor: pointer; }
+  .lang-btn { padding: 5px 8px; font-size: 11.5px; font-weight: 800; border-radius: 7px; border: 1px solid #f59e0b; background: #1e293b; color: #facc15; cursor: pointer; }
+
+  .club-logo-btn { width: 54px; height: 54px; border-radius: 50%; background: rgba(255,255,255,0.92); border: 2px solid #f59e0b; display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: pointer; flex-shrink: 0; box-shadow: 0 3px 10px rgba(0,0,0,0.4); position: relative; }
+  .club-logo-btn img { width: 100%; height: 100%; object-fit: contain; padding: 2px; }
+  .club-logo-placeholder { font-size: 10px; font-weight: 900; color: #0f172a; text-align: center; line-height: 1.1; padding: 2px; }
+  .nv { display: flex; background: rgba(15, 23, 42, 0.96); position: sticky; top: 0; z-index: 10; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+  .nv button { flex: 1; padding: 12px 4px; border: none; background: none; color: #cbd5e1; font-weight: 800; font-size: 12.5px; cursor: pointer; }
+  .nv button.act { background: linear-gradient(180deg, rgba(56, 189, 248, 0.25), rgba(16, 185, 129, 0.3)); color: #ffffff; border-bottom: 3px solid #f59e0b; }
+  .bx { padding: 14px 12px; max-width: 760px; margin: auto; }
+  .cd { background: rgba(255, 255, 255, var(--card-alpha)); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); padding: 14px; border-radius: 15px; margin-bottom: 12px; box-shadow: 0 6px 20px rgba(0,0,0,0.25); }
+  .sec-title { font-size: 13px; font-weight: 900; color: #0f172a; text-transform: uppercase; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+  label.lbl { display: block; font-size: 11.5px; font-weight: 700; color: #1e293b; margin: 7px 0 3px; }
+  input[type="text"], input[type="number"], input[type="date"], input[type="time"], select, textarea { width: 100%; padding: 9px 10px; font-size: 14.5px; border: 1px solid #cbd5e1; border-radius: 9px; background: rgba(248, 250, 252, 0.95); font-family: inherit; color: #0f172a; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid #f59e0b; background: #fff; }
+  .gr2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .gr3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+  .gr4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  @media (max-width: 520px) { .gr4 { grid-template-columns: 1fr 1fr; } }
+
+  .angler-card { background: rgba(241, 245, 249, 0.92); border: 1.5px solid #cbd5e1; border-left: 4px solid #f59e0b; border-radius: 11px; padding: 10px 12px; margin-top: 10px; }
+  .angler-hd { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 900; color: #92400e; margin-bottom: 4px; }
+  .style-chk { display: flex; align-items: center; justify-content: center; gap: 5px; background: #ffffff; border: 1.5px solid #cbd5e1; padding: 7px 4px; border-radius: 8px; font-size: 12px; font-weight: 800; cursor: pointer; }
+  .style-chk input { width: 15px; height: 15px; accent-color: #d97706; margin: 0; }
+  .team-live-bar { background: linear-gradient(90deg, #0f172a, #1e293b); color: #fff; padding: 10px 14px; border-radius: 10px; margin-top: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; border: 1.5px solid #f59e0b; }
+  .team-live-item { font-size: 13px; font-weight: 800; }
+  .team-live-item span { color: #facc15; font-size: 15px; font-weight: 900; }
+  .bt { width: 100%; padding: 13px; background: linear-gradient(135deg, #1b4332, #2d6a4f); color: #fff; border: none; border-radius: 11px; font-size: 14px; font-weight: 800; margin-top: 12px; cursor: pointer; }
+  .bt-sm { border: none; padding: 7px 10px; border-radius: 7px; cursor: pointer; font-size: 12px; font-weight: 700; color: #fff; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+  .bt-ed { background: #d97706; }
+  .bt-del { background: #dc2626; }
+  .bt-pdf { background: #0f172a; border: 1px solid #38bdf8; padding: 10px 8px; font-size: 12px; border-radius: 9px; text-align: center; }
+  .hi { display: none !important; }
+  .file-mob { position: fixed; top: -100px; left: -100px; width: 1px; height: 1px; opacity: 0.01; }
+
+  .log-card { background: rgba(255, 255, 255, var(--card-alpha)); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border-radius: 14px; padding: 13px 14px; margin-bottom: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.22); border-left: 5px solid #f59e0b; }
+  .log-card.liga { border-left-color: #0284c7; }
+  .log-hd { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; border-bottom: 1px solid rgba(203, 213, 225, 0.8); padding-bottom: 7px; margin-bottom: 8px; }
+  .log-loc { font-weight: 900; font-size: 16px; color: #0f172a; }
+  .log-sub { font-weight: 800; font-size: 13px; color: #0284c7; margin-top: 2px; }
+  .log-meta { font-size: 12px; font-weight: 700; color: #475569; margin-top: 2px; }
+  .pill { display: inline-block; font-size: 11.5px; font-weight: 800; padding: 3px 8px; border-radius: 7px; margin: 0 4px 6px 0; }
+  .pill-wx { background: #e0f2fe; color: #0369a1; }
+  .pill-tm { background: #fef3c7; color: #92400e; }
+  .pill-rank { background: #1e293b; color: #facc15; }
+  .pill-cat { background: #dcfce7; color: #166534; }
+  .log-row { font-size: 13px; margin-bottom: 5px; line-height: 1.4; }
+  .angler-mini-tbl { width: 100%; border-collapse: collapse; font-size: 12px; margin: 6px 0 8px; background: rgba(255,255,255,0.75); }
+  .angler-mini-tbl th, .angler-mini-tbl td { border: 1px solid #cbd5e1; padding: 4px 6px; text-align: center; }
+  .angler-mini-tbl th { background: #e2e8f0; font-weight: 800; color: #0f172a; }
+  .angler-mini-tbl td:first-child { text-align: left; font-weight: 800; }
+  .stat-tbl { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+  .stat-tbl th, .stat-tbl td { border: 1px solid #cbd5e1; padding: 6px 5px; text-align: center; }
+  .stat-tbl th { background: #0f172a; color: #fff; font-weight: 800; }
+  .stat-tbl td:first-child { text-align: left; font-weight: 800; }
+
+  #printArea { display: none; }
+  @page { size: A4 portrait; margin: 10mm; }
+  @media print {
+    body { background: #ffffff !important; padding: 0 !important; margin: 0 !important; }
+    .fishing-bg, .hd, .nv, .bx, .no-print { display: none !important; }
+    #printArea { display: block !important; color: #000 !important; font-family: Arial, sans-serif; }
+    .prt-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2.5px solid #000; padding-bottom: 8px; margin-bottom: 12px; gap: 12px; }
+    .prt-title { font-size: 17px; font-weight: 900; text-transform: uppercase; }
+    .prt-sub { font-size: 12px; font-weight: 700; color: #333; margin-top: 3px; }
+    .prt-logo { width: 64px; height: 64px; object-fit: contain; flex-shrink: 0; }
+    .prt-box { border: 1.5px solid #000; padding: 8px 10px; margin-bottom: 10px; border-radius: 4px; background: #f8fafc !important; font-size: 12px; }
+    .prt-table { width: 100%; border-collapse: collapse; font-size: 11px; margin-bottom: 12px; }
+    .prt-table th, .prt-table td { border: 1px solid #000; padding: 5px 6px; text-align: center; }
+    .prt-table th { background: #e2e8f0 !important; font-weight: 900; }
+    .prt-table td.left { text-align: left; }
+    .prt-comp-block { border: 1px solid #000; padding: 7px 9px; margin-bottom: 9px; page-break-inside: avoid; }
+  }
+</style>
+</head>
+
+<body>
+
+<div class="fishing-bg">
+  <div class="bg-pattern-layer" id="bgPatternLayer"></div>
+</div>
+
+<div class="hd">
+  <div class="hd-left">
+    <span class="hd-title" id="appMainTitle" onclick="editAppTitle()">🏆 ООСР СКРАПЕЖ ПОЖЕГА</span>
+    <div class="yr-box">
+      <select id="yearSel" class="yr-sel" onchange="changeYear(this.value)"></select>
+      <button class="yr-btn" id="btnNewYear" onclick="createNewYear()">➕ Нова год.</button>
+      <button class="lang-btn" id="btnLang" onclick="toggleScript()">Латиница</button>
+    </div>
+  </div>
+
+  <div class="club-logo-btn" onclick="document.getElementById('clubLogoInp').click()" title="Кликни за учитавање логоа Скрапежа">
+    <img id="clubLogoImg" style="display:none;" alt="Лого">
+    <div id="clubLogoPlaceholder" class="club-logo-placeholder">ЛОГО<br>+</div>
+    <input type="file" id="clubLogoInp" accept="image/*" class="file-mob" onchange="uploadClubLogo(this)">
+  </div>
+</div>
+
+<div class="nv">
+  <button id="t_kup" class="act" onclick="setTab('kup')">🏆 КУП</button>
+  <button id="t_liga" onclick="setTab('liga')">🏅 ЛИГА</button>
+  <button id="t_stat" onclick="setTab('stat')">📊 СТАТИСТИКА</button>
+</div>
+
+<div class="bx">
+  <div id="entrySection">
+    <div class="cd">
+      <div class="sec-title">
+        <span id="formHeaderTitle">🏆 Нови унос — КУП</span>
+        <button type="button" class="bt-sm" style="background:#0284c7;" id="btnAddAngler" onclick="addAnglerSlot()">➕ Такмичар</button>
+      </div>
+      <input type="hidden" id="editId" value="">
+
+      <div class="gr2">
+        <div>
+          <label class="lbl" id="lblCompName">Назив такмичења / кола:</label>
+          <input type="text" id="inpCompName" class="nav-inp" list="compSuggestions" placeholder="нпр. 1. коло, Куп Пожеге...">
+          <datalist id="compSuggestions"></datalist>
+        </div>
+        <div>
+          <label class="lbl" id="lblLoc">Локација / Вода:</label>
+          <input type="text" id="inpLoc" class="nav-inp" list="locSuggestions" placeholder="нпр. Западна Морава, Кнић...">
+          <datalist id="locSuggestions"></datalist>
+        </div>
+      </div>
+
+      <div class="gr2">
+        <div>
+          <label class="lbl" id="lblTotalTeams" style="color:#b45309;">Укупно екипа на такмичењу:</label>
+          <input type="number" inputmode="numeric" id="inpTotalTeams" class="nav-inp" placeholder="нпр. 12" oninput="updateTeamLive()">
+        </div>
+        <div>
+          <label class="lbl" id="lblTeamPlace" style="color:#b45309;">Пласман наше екипе (место):</label>
+          <input type="number" inputmode="numeric" id="inpTeamPlace" class="nav-inp" placeholder="нпр. 1" oninput="updateTeamLive()">
+        </div>
+      </div>
+
+      <label class="lbl" id="lblWx">Временски услови:</label>
+      <div style="display:flex; flex-wrap:wrap; gap:4px; margin-bottom:6px;" id="wxTagsWrap"></div>
+      <input type="text" id="inpWx" class="nav-inp" placeholder="Кликни изнад или упиши...">
+
+      <div class="gr3">
+        <div>
+          <label class="lbl" id="lblDate">Датум:</label>
+          <input type="date" id="inpDate" class="nav-inp">
+        </div>
+        <div>
+          <label class="lbl" id="lblStart">Почетак (ауто):</label>
+          <input type="time" id="inpStart" class="nav-inp">
+        </div>
+        <div>
+          <label class="lbl"><span id="lblEnd">Крај</span> (<a href="#" id="lnkNow" onclick="setNowEnd();return false;" style="color:#0284c7;">сада</a>):</label>
+          <input type="time" id="inpEnd" class="nav-inp">
+        </div>
+      </div>
+
+      <datalist id="anglerSuggestions"></datalist>
+      <div id="anglersFormWrap"></div>
+
+      <div class="team-live-bar">
+        <div class="team-live-item"><span id="liveRankLbl" style="color:#fff;font-size:13px;">Екипни пласман:</span> <span id="liveTeamRank">-</span></div>
+        <div class="team-live-item"><span id="livePtsLbl" style="color:#fff;font-size:13px;">Збир бодова:</span> <span id="liveTeamPoints">0</span></div>
+        <div class="team-live-item"><span id="liveWgtLbl" style="color:#fff;font-size:13px;">Укупна грамажа:</span> <span id="liveTeamWeight">0 г</span></div>
+      </div>
+
+      <label class="lbl" id="lblBait">🥣 Заједничка примама:</label>
+      <textarea id="inpBait" class="nav-inp" rows="2" placeholder="Која примама, земља и арома су коришћени..."></textarea>
+
+      <label class="lbl" id="lblHookBait">🪱 Мамац:</label>
+      <input type="text" id="inpHookBait" class="nav-inp" placeholder="нпр. Црвићи, пинки, глиста, кукуруз, фуј...">
+
+      <label class="lbl" id="lblDesc">🎣 Опис такмичења / стазе:</label>
+      <textarea id="inpDesc" class="nav-inp" rows="2" placeholder="Водостај, бистрина, дубина, систем, кад је радила риба..."></textarea>
+
+      <label class="lbl" id="lblNote">📝 Напомена:</label>
+      <textarea id="inpNote" class="nav-inp" rows="2" placeholder="Важна запажања за следећи пут..."></textarea>
+
+      <div style="display:flex; gap:8px;">
+        <button class="bt" id="btnSave" style="flex:1;" onclick="saveEntry()">💾 САЧУВАЈ</button>
+        <button id="btnCancelEdit" class="bt hi" style="background:#64748b; width:auto; padding:13px 16px;" onclick="resetForm()">✖</button>
+      </div>
+    </div>
+
+    <div class="cd" style="padding:10px 12px;">
+      <input type="text" id="searchLogs" placeholder="🔍 Претражи (вода, назив, такмичар, мамац)..." oninput="renderLogs()">
+    </div>
+
+    <div id="logsContainer"></div>
+  </div>
+
+  <div id="statSection" class="hi">
+    <div class="cd">
+      <div class="sec-title" id="statSecTitle">📊 Статистика и извештаји</div>
+      <div class="gr2">
+        <div>
+          <label class="lbl" id="lblStatCat">Такмичење:</label>
+          <select id="statCatSel" onchange="renderStats()">
+            <option value="ALL">Све заједно (Куп + Лига)</option>
+            <option value="kup">Само КУП</option>
+            <option value="liga">Само ЛИГА</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl" id="lblStatScope">Период:</label>
+          <select id="statScopeSel" onchange="renderStats()">
+            <option value="ALL">Све године</option>
+            <option value="YEAR">Изабрана год.</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="gr2">
+        <div>
+          <label class="lbl" id="lblStatLoc">Вода / Локација:</label>
+          <select id="statLocSel" onchange="renderStats()"></select>
+        </div>
+        <div>
+          <label class="lbl" id="lblStatAngler">Такмичар:</label>
+          <select id="statAnglerSel" onchange="renderStats()"></select>
+        </div>
+      </div>
+
+      <label class="lbl" id="lblPrintTitle" style="margin-top:10px; color:#0f172a;">🖨️ Штампа / PDF извештаји (А4 формат):</label>
+      <div class="gr2" style="margin-top:4px;">
+        <button type="button" class="bt-sm bt-pdf" id="btnPdfWater" onclick="printReport('WATER')">📄 PDF: Изабрана вода</button>
+        <button type="button" class="bt-sm bt-pdf" id="btnPdfAngler" onclick="printReport('ANGLER')">👤 PDF: Изабрани такмичар</button>
+        <button type="button" class="bt-sm bt-pdf" id="btnPdfAllComps" onclick="printReport('ALL_COMPS')">🏆 PDF: Сва такмичења</button>
+        <button type="button" class="bt-sm bt-pdf" id="btnPdfAllAnglers" onclick="printReport('ALL_ANGLERS')">📊 PDF: Сви такмичари</button>
+      </div>
+    </div>
+
+    <div id="statResults"></div>
+
+    <div class="cd">
+      <div class="sec-title" id="bgSecTitle">🎨 Позадина и провидност картица</div>
+      <div style="display:flex; justify-content:space-around; align-items:center; margin-bottom:10px; background:rgba(241,245,249,0.9); padding:8px; border-radius:10px;">
+        <button type="button" class="theme-dot" style="background:linear-gradient(135deg,#06283D,#1B4332);" onclick="setBgTheme('default')"></button>
+        <button type="button" class="theme-dot" style="background:linear-gradient(135deg,#0284c7,#38bdf8);" onclick="setBgTheme('sky')"></button>
+        <button type="button" class="theme-dot" style="background:linear-gradient(135deg,#064e3b,#059669);" onclick="setBgTheme('forest')"></button>
+        <button type="button" class="theme-dot" style="background:linear-gradient(135deg,#7c2d12,#d97706);" onclick="setBgTheme('sunset')"></button>
+        <button type="button" class="theme-dot" style="background:linear-gradient(135deg,#090d16,#1e293b);" onclick="setBgTheme('night')"></button>
+      </div>
+
+      <label class="lbl" style="display:flex; justify-content:space-between;">
+        <span id="lblAlpha">Провидност белих картица:</span>
+        <span id="alphaValTxt" style="color:#0284c7; font-weight:900;">90%</span>
+      </label>
+      <input type="range" id="alphaSlider" min="10" max="100" value="90" style="width:100%; accent-color:#0284c7; margin-bottom:10px;" oninput="setCardAlpha(this.value)">
+
+      <div style="display:flex; gap:8px;">
+        <input type="file" id="upBgImg" accept="image/*" class="file-mob" onchange="uploadBgPhoto(this)">
+        <label for="upBgImg" class="bt-sm" id="lblUploadBg" style="flex:1; padding:11px; background:#0284c7; cursor:pointer;">🖼️ ПОСТАВИ СВОЈУ СЛИКУ</label>
+        <button type="button" class="bt-sm bt-del" id="btnResetBg" style="padding:11px;" onclick="setBgTheme('default')">✖ Ресетуј</button>
+      </div>
+    </div>
+
+    <div class="cd">
+      <div class="sec-title" id="bkpSecTitle">💾 Резервна копија података (Backup)</div>
+      <div style="display:flex; gap:8px; margin-bottom:8px;">
+        <button class="bt-sm" id="btnSaveBkp" style="flex:1; padding:11px; background:#0f172a;" onclick="exportBackup()">💾 САЧУВАЈ BACKUP</button>
+        <input type="file" id="upBackup" class="file-mob" onchange="importBackup(this)">
+        <label for="upBackup" class="bt-sm" id="lblLoadBkp" style="flex:1; padding:11px; background:#0284c7;">📂 УЧИТАЈ ФАЈЛ</label>
+      </div>
+      <button class="bt-sm" id="btnTogglePaste" style="width:100%; padding:9px; background:#475569;" onclick="togglePasteBackup()">📋 Копирај / Налепи Backup текст</button>
+      <div id="pasteBackupBox" class="hi" style="margin-top:8px;">
+        <textarea id="backupTxtArea" rows="3" placeholder="Овде се појављује Backup текст или налепи постојећи..."></textarea>
+        <div style="display:flex; gap:6px; margin-top:6px;">
+          <button class="bt-sm" id="btnCopyTxt" style="flex:1; padding:10px; background:#0f172a;" onclick="copyBackupText()">📄 КОПИРАЈ ТЕКСТ</button>
+          <button class="bt-sm" id="btnLoadTxt" style="flex:1; padding:10px; background:#16a34a;" onclick="loadBackupFromText()">✅ УЧИТАЈ ТЕКСТ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="printArea"></div>
+
+<script>
+const STORAGE_KEY = 'skrapez_kup_liga_v2';
+let currentScript = localStorage.getItem('skrapez_script') || 'cyr';
+let db = {
+  years: Array.of('2026'),
+  currentYear: '2026',
+  yearTitles: {},
+  clubLogo: '',
+  entries: Array.of()
+};
+let activeTab = 'kup';
+let anglerSlotCount = 3;
+
+const LANG = {
+  cyr: {
+    defaultTitle: '🏆 ООСР СКРАПЕЖ ПОЖЕГА',
+    newYearBtn: '➕ Нова год.',
+    langBtn: 'Латиница',
+    logoPh: 'ЛОГО<br>+',
+    tabKup: '🏆 КУП',
+    tabLiga: '🏅 ЛИГА',
+    tabStat: '📊 СТАТИСТИКА',
+    newEntryKup: '🏆 Нови унос — КУП',
+    newEntryLiga: '🏅 Нови унос — ЛИГА',
+    editEntryTitle: '✏️ Измена уноса',
+    addAnglerBtn: '➕ Такмичар',
+    lblCompName: 'Назив такмичења / кола:',
+    phCompName: 'нпр. 1. коло, Куп Пожеге...',
+    lblLoc: 'Локација / Вода:',
+    phLoc: 'нпр. Западна Морава, Кнић...',
+    lblTotalTeams: 'Укупно екипа на такмичењу:',
+    lblTeamPlace: 'Пласман наше екипе (место):',
+    lblWx: 'Временски услови:',
+    wxTags: Array.of('☀️ Ведро', '⛅ Облачно', '🌧️ Киша', '💨 Ветар', '15°C', '20°C', '25°C'),
+    lblDate: 'Датум:',
+    lblStart: 'Почетак (ауто):',
+    lblEnd: 'Крај',
+    lnkNow: 'сада',
+    anglerWord: 'ТАКМИЧАР',
+    lblAngName: 'Име и презиме:',
+    phAngName: 'Име такмичара...',
+    lblAngStyle: 'Стил пецања:',
+    stStek: 'Штек',
+    stTakm: 'Такм.',
+    stBolo: 'Боло',
+    stStekFull: 'Штек',
+    stTakmFull: 'Такмичарац',
+    stBoloFull: 'Болоњез',
+    lblSec: 'Сектор:',
+    lblStartNum: 'Стартни бр.:',
+    lblPlace: 'Пласман:',
+    lblWeight: 'Грамажа (г):',
+    liveRankLbl: 'Екипни пласман:',
+    livePtsLbl: 'Збир бодова:',
+    liveWgtLbl: 'Укупна грамажа:',
+    lblBait: '🥣 Заједничка примама:',
+    lblHookBait: '🪱 Мамац:',
+    lblDesc: '🎣 Опис такмичења / стазе:',
+    lblNote: '📝 Напомена:',
+    btnSave: '💾 САЧУВАЈ',
+    phSearch: '🔍 Претражи (вода, назив, такмичар, мамац)...',
+    statSecTitle: '📊 Статистика и извештаји',
+    lblStatCat: 'Такмичење:',
+    optCatAll: 'Све заједно (Куп + Лига)',
+    optCatKup: 'Само КУП',
+    optCatLiga: 'Само ЛИГА',
+    lblStatScope: 'Период:',
+    optScopeAll: 'Све године',
+    optScopeYear: 'Изабрана год.',
+    lblStatLoc: 'Вода / Локација:',
+    optLocAll: 'Све воде заједно',
+    lblStatAngler: 'Такмичар:',
+    optAngAll: 'Цела екипа (сви)',
+    lblPrintTitle: '🖨️ Штампа / PDF извештаји (А4 формат):',
+    btnPdfWater: '📄 PDF: Изабрана вода',
+    btnPdfAngler: '👤 PDF: Изабрани такмичар',
+    btnPdfAllComps: '🏆 PDF: Сва такмичења',
+    btnPdfAllAnglers: '📊 PDF: Сви такмичари'
+  },
+  lat: {
+    defaultTitle: '🏆 OOSR SKRAPEŽ POŽEGA',
+    newYearBtn: '➕ Nova god.',
+    langBtn: 'Ћирилица',
+    logoPh: 'LOGO<br>+',
+    tabKup: '🏆 KUP',
+    tabLiga: '🏅 LIGA',
+    tabStat: '📊 STATISTIKA',
+    newEntryKup: '🏆 Novi unos — KUP',
+    newEntryLiga: '🏅 Novi unos — LIGA',
+    editEntryTitle: '✏️ Izmena unosa',
+    addAnglerBtn: '➕ Takmičar',
+    lblCompName: 'Naziv takmičenja / kola:',
+    phCompName: 'npr. 1. kolo, Kup Požege...',
+    lblLoc: 'Lokacija / Voda:',
+    phLoc: 'npr. Zapadna Morava, Knić...',
+    lblTotalTeams: 'Ukupno ekipa na takmičenju:',
+    lblTeamPlace: 'Plasman naše ekipe (mesto):',
+    lblWx: 'Vremenski uslovi:',
+    wxTags: Array.of('☀️ Vedro', '⛅ Oblačno', '🌧️ Kiša', '💨 Vetar', '15°C', '20°C', '25°C'),
+    lblDate: 'Datum:',
+    lblStart: 'Početak (auto):',
+    lblEnd: 'Kraj',
+    lnkNow: 'sada',
+    anglerWord: 'TAKMIČAR',
+    lblAngName: 'Ime i prezime:',
+    phAngName: 'Ime takmičara...',
+    lblAngStyle: 'Stil pecanja:',
+    stStek: 'Štek',
+    stTakm: 'Takm.',
+    stBolo: 'Bolo',
+    stStekFull: 'Štek',
+    stTakmFull: 'Takmičarac',
+    stBoloFull: 'Bolonjez',
+    lblSec: 'Sektor:',
+    lblStartNum: 'Startni br.:',
+    lblPlace: 'Plasman:',
+    lblWeight: 'Gramaža (g):',
+    liveRankLbl: 'Ekipni plasman:',
+    livePtsLbl: 'Zbir bodova:',
+    liveWgtLbl: 'Ukupna gramaža:',
+    lblBait: '🥣 Zajednička primama:',
+    lblHookBait: '🪱 Mamac:',
+    lblDesc: '🎣 Opis takmičenja / staze:',
+    lblNote: '📝 Napomena:',
+    btnSave: '💾 SAČUVAJ',
+    phSearch: '🔍 Pretraži (voda, naziv, takmičar, mamac)...',
+    statSecTitle: '📊 Statistika i izveštaji',
+    lblStatCat: 'Takmičenje:',
+    optCatAll: 'Sve zajedno (Kup + Liga)',
+    optCatKup: 'Samo KUP',
+    optCatLiga: 'Samo LIGA',
+    lblStatScope: 'Period:',
+    optScopeAll: 'Sve godine',
+    optScopeYear: 'Izabrana god.',
+    lblStatLoc: 'Voda / Lokacija:',
+    optLocAll: 'Sve vode zajedno',
+    lblStatAngler: 'Takmičar:',
+    optAngAll: 'Cela ekipa (svi)',
+    lblPrintTitle: '🖨️ Štampa / PDF izveštaji (A4 format):',
+    btnPdfWater: '📄 PDF: Izabrana voda',
+    btnPdfAngler: '👤 PDF: Izabrani takmičar',
+    btnPdfAllComps: '🏆 PDF: Sva takmičenja',
+    btnPdfAllAnglers: '📊 PDF: Svi takmičari'
+  }
+};
+
+try {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) {
+    const parsed = JSON.parse(saved);
+    if (parsed && Array.isArray(parsed.entries)) {
+      db = Object.assign({ years: Array.of('2026'), currentYear: '2026', yearTitles: {}, clubLogo: '', entries: Array.of() }, parsed);
+      if (!db.yearTitles) db.yearTitles = {};
+    }
+  }
+} catch (e) {}
+
+function saveDb() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }
+  catch (e) { alert('Меморија прегледача је пуна!'); }
+}
+
+function toggleScript() {
+  currentScript = currentScript === 'cyr' ? 'lat' : 'cyr';
+  localStorage.setItem('skrapez_script', currentScript);
+  applyUILanguage();
+  renderLogs();
+  if (activeTab === 'stat') renderStats();
+}
+
+function applyUILanguage() {
+  const t = LANG[currentScript];
+  renderAppTitle();
+  document.getElementById('btnNewYear').textContent = t.newYearBtn;
+  document.getElementById('btnLang').textContent = t.langBtn;
+  document.getElementById('clubLogoPlaceholder').innerHTML = t.logoPh;
+  document.getElementById('t_kup').textContent = t.tabKup;
+  document.getElementById('t_liga').textContent = t.tabLiga;
+  document.getElementById('t_stat').textContent = t.tabStat;
+  document.getElementById('btnAddAngler').textContent = t.addAnglerBtn;
+  document.getElementById('lblCompName').textContent = t.lblCompName;
+  document.getElementById('inpCompName').placeholder = t.phCompName;
+  document.getElementById('lblLoc').textContent = t.lblLoc;
+  document.getElementById('inpLoc').placeholder = t.phLoc;
+  document.getElementById('lblTotalTeams').textContent = t.lblTotalTeams;
+  document.getElementById('lblTeamPlace').textContent = t.lblTeamPlace;
+  document.getElementById('lblWx').textContent = t.lblWx;
+
+  document.getElementById('wxTagsWrap').innerHTML = t.wxTags.map(tag =>
+    '<button type="button" class="bt-sm" style="background:#0284c7; padding:4px 7px;" onclick="addWxTag(\'' + tag + '\')">' + tag + '</button>'
+  ).join('');
+
+  document.getElementById('lblDate').textContent = t.lblDate;
+  document.getElementById('lblStart').textContent = t.lblStart;
+  document.getElementById('lblEnd').textContent = t.lblEnd;
+  document.getElementById('lnkNow').textContent = t.lnkNow;
+  document.getElementById('liveRankLbl').textContent = t.liveRankLbl;
+  document.getElementById('livePtsLbl').textContent = t.livePtsLbl;
+  document.getElementById('liveWgtLbl').textContent = t.liveWgtLbl;
+  document.getElementById('lblBait').textContent = t.lblBait;
+  document.getElementById('lblHookBait').textContent = t.lblHookBait;
+  document.getElementById('lblDesc').textContent = t.lblDesc;
+  document.getElementById('lblNote').textContent = t.lblNote;
+  document.getElementById('btnSave').textContent = t.btnSave;
+  document.getElementById('searchLogs').placeholder = t.phSearch;
+
+  document.getElementById('statSecTitle').textContent = t.statSecTitle;
+  document.getElementById('lblStatCat').textContent = t.lblStatCat;
+  const catSel = document.getElementById('statCatSel');
+  catSel.options.item(0).text = t.optCatAll;
+  catSel.options.item(1).text = t.optCatKup;
+  catSel.options.item(2).text = t.optCatLiga;
+
+  document.getElementById('lblStatScope').textContent = t.lblStatScope;
+  const scSel = document.getElementById('statScopeSel');
+  scSel.options.item(0).text = t.optScopeAll;
+  scSel.options.item(1).text = t.optScopeYear;
+
+  document.getElementById('lblStatLoc').textContent = t.lblStatLoc;
+  document.getElementById('lblStatAngler').textContent = t.lblStatAngler;
+  document.getElementById('lblPrintTitle').textContent = t.lblPrintTitle;
+  document.getElementById('btnPdfWater').textContent = t.btnPdfWater;
+  document.getElementById('btnPdfAngler').textContent = t.btnPdfAngler;
+  document.getElementById('btnPdfAllComps').textContent = t.btnPdfAllComps;
+  document.getElementById('btnPdfAllAnglers').textContent = t.btnPdfAllAnglers;
+
+  if (!document.getElementById('editId').value) {
+    document.getElementById('formHeaderTitle').textContent = activeTab === 'liga' ? t.newEntryLiga : t.newEntryKup;
+  } else {
+    document.getElementById('formHeaderTitle').textContent = t.editEntryTitle;
+  }
+
+  const savedAng = readAnglersFromForm();
+  buildAnglerSlots(anglerSlotCount);
+  fillAnglersToForm(savedAng);
+}
+
+function getTodayStr() {
+  const now = new Date();
+  return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+}
+
+function getNowTimeStr() {
+  const now = new Date();
+  return String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+}
+
+function setNowEnd() {
+  document.getElementById('inpEnd').value = getNowTimeStr();
+}
+
+function addWxTag(tag) {
+  const inp = document.getElementById('inpWx');
+  inp.value = inp.value ? (inp.value + ', ' + tag) : tag;
+}
+
+function formatDateSr(isoStr) {
+  if (!isoStr || isoStr.indexOf('-') === -1) return isoStr || '';
+  const parts = isoStr.split('-');
+  return parts.at(2) + '.' + parts.at(1) + '.' + parts.at(0) + '.';
+}
+
+function calcDurationText(startStr, endStr) {
+  if (!startStr || !endStr) return '';
+  const sp = startStr.split(':');
+  const ep = endStr.split(':');
+  const sh = Number(sp.at(0)), sm = Number(sp.at(1));
+  const eh = Number(ep.at(0)), em = Number(ep.at(1));
+  if (isNaN(sh) || isNaN(eh)) return '';
+  let diff = (eh * 60 + em) - (sh * 60 + sm);
+  if (diff < 0) diff += 24 * 60;
+  const h = Math.floor(diff / 60), m = diff % 60;
+  return m > 0 ? (h + 'ч ' + m + 'мин') : (h + 'ч');
+}
+
+function uploadClubLogo(input) {
+  if (!input.files || !input.files.length) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      const c = document.createElement('canvas');
+      let w = img.width, h = img.height, maxD = 260;
+      if (w > h && w > maxD) { h = Math.round(h * maxD / w); w = maxD; }
+      else if (h > maxD) { w = Math.round(w * maxD / h); h = maxD; }
+      c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      db.clubLogo = c.toDataURL('image/png');
+      saveDb();
+      applyClubLogo();
+      input.value = '';
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(input.files.item(0));
+}
+
+function applyClubLogo() {
+  const img = document.getElementById('clubLogoImg');
+  const ph = document.getElementById('clubLogoPlaceholder');
+  if (db.clubLogo) {
+    img.src = db.clubLogo;
+    img.style.display = 'block';
+    ph.style.display = 'none';
+  } else {
+    img.style.display = 'none';
+    ph.style.display = 'block';
+  }
+}
+
+function renderAppTitle() {
+  const t = LANG[currentScript];
+  const custom = db.yearTitles && Reflect.get(db.yearTitles, db.currentYear);
+  document.getElementById('appMainTitle').textContent = custom || t.defaultTitle;
+}
+
+function editAppTitle() {
+  const t = LANG[currentScript];
+  const cur = (db.yearTitles && Reflect.get(db.yearTitles, db.currentYear)) || t.defaultTitle;
+  const next = prompt('Упишите наслов за ' + db.currentYear + '. годину:', cur);
+  if (next !== null) {
+    if (!db.yearTitles) db.yearTitles = {};
+    Reflect.set(db.yearTitles, db.currentYear, next.trim() || t.defaultTitle);
+    saveDb();
+    renderAppTitle();
+  }
+}
+
+function renderYearSelect() {
+  const sel = document.getElementById('yearSel');
+  db.years.sort((a, b) => b.localeCompare(a));
+  sel.innerHTML = db.years.map(y => '<option value="' + y + '" ' + (y === db.currentYear ? 'selected' : '') + '>' + y + '. год.</option>').join('');
+  renderAppTitle();
+}
+
+function changeYear(yr) {
+  db.currentYear = yr;
+  saveDb();
+  renderAppTitle();
+  resetForm();
+  renderLogs();
+  if (activeTab === 'stat') renderStats();
+}
+
+function createNewYear() {
+  const firstYr = parseInt(db.years.at(0), 10) || 2026;
+  const nextDefault = String(firstYr + 1);
+  const newYr = prompt('Упишите нову годину (нпр. 2027):', nextDefault);
+  if (!newYr || !newYr.trim()) return;
+  const cleanYr = newYr.trim();
+  const customTitle = prompt('Упишите наслов за ' + cleanYr + '. годину (или оставите празно):', LANG[currentScript].defaultTitle);
+  if (!db.years.includes(cleanYr)) db.years.push(cleanYr);
+  if (!db.yearTitles) db.yearTitles = {};
+  if (customTitle && customTitle.trim()) Reflect.set(db.yearTitles, cleanYr, customTitle.trim());
+  db.currentYear = cleanYr;
+  saveDb();
+  renderYearSelect();
+  resetForm();
+  renderLogs();
+  if (activeTab === 'stat') renderStats();
+}
+
+function setTab(t) {
+  activeTab = t;
+  document.getElementById('t_kup').className = (t === 'kup') ? 'act' : '';
+  document.getElementById('t_liga').className = (t === 'liga') ? 'act' : '';
+  document.getElementById('t_stat').className = (t === 'stat') ? 'act' : '';
+
+  if (t === 'stat') {
+    document.getElementById('entrySection').classList.add('hi');
+    document.getElementById('statSection').classList.remove('hi');
+    updateStatFilters();
+    renderStats();
+  } else {
+    document.getElementById('statSection').classList.add('hi');
+    document.getElementById('entrySection').classList.remove('hi');
+    resetForm();
+    renderLogs();
+  }
+}
+
+function buildAnglerSlots(count) {
+  const t = LANG[currentScript];
+  anglerSlotCount = count;
+  const wrap = document.getElementById('anglersFormWrap');
+  let html = '';
+  for (let i = 1; i <= count; i++) {
+    const canRemove = i >= 3 && count > 2;
+    html +=
+      '<div class="angler-card">' +
+        '<div class="angler-hd">' +
+          '<span>🎣 ' + t.anglerWord + ' ' + i + '</span>' +
+          (canRemove ? '<button type="button" class="bt-sm bt-del" style="padding:2px 7px;" onclick="removeAnglerSlot(' + i + ')">✕</button>' : '') +
+        '</div>' +
+        '<div class="gr2">' +
+          '<div>' +
+            '<label class="lbl">' + t.lblAngName + '</label>' +
+            '<input type="text" id="angName_' + i + '" class="nav-inp" list="anglerSuggestions" placeholder="' + t.phAngName + '">' +
+          '</div>' +
+          '<div>' +
+            '<label class="lbl">' + t.lblAngStyle + '</label>' +
+            '<div class="gr3">' +
+              '<label class="style-chk"><input type="checkbox" id="angStek_' + i + '"> ' + t.stStek + '</label>' +
+              '<label class="style-chk"><input type="checkbox" id="angTakm_' + i + '"> ' + t.stTakm + '</label>' +
+              '<label class="style-chk"><input type="checkbox" id="angBolo_' + i + '"> ' + t.stBolo + '</label>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="gr4">' +
+          '<div>' +
+            '<label class="lbl">' + t.lblSec + '</label>' +
+            '<input type="text" id="angSec_' + i + '" class="nav-inp" placeholder="А, Б, Ц">' +
+          '</div>' +
+          '<div>' +
+            '<label class="lbl">' + t.lblStartNum + '</label>' +
+            '<input type="text" id="angStart_' + i + '" class="nav-inp" placeholder="4">' +
+          '</div>' +
+          '<div>' +
+            '<label class="lbl">' + t.lblPlace + '</label>' +
+            '<input type="number" inputmode="decimal" step="0.5" id="angPlace_' + i + '" class="nav-inp" placeholder="1, 2..." oninput="updateTeamLive()">' +
+          '</div>' +
+          '<div>' +
+            '<label class="lbl">' + t.lblWeight + '</label>' +
+            '<input type="number" inputmode="numeric" id="angWeight_' + i + '" class="nav-inp" placeholder="4250" oninput="updateTeamLive()">' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+  }
+  wrap.innerHTML = html;
+}
+
+function addAnglerSlot() {
+  if (anglerSlotCount >= 4) return;
+  const saved = readAnglersFromForm();
+  buildAnglerSlots(anglerSlotCount + 1);
+  fillAnglersToForm(saved);
+  updateTeamLive();
+}
+
+function removeAnglerSlot(idxToRemove) {
+  if (anglerSlotCount <= 2) return;
+  const saved = readAnglersFromForm();
+  saved.splice(idxToRemove - 1, 1);
+  buildAnglerSlots(anglerSlotCount - 1);
+  fillAnglersToForm(saved);
+  updateTeamLive();
+}
+
+function readAnglersFromForm() {
+  const t = LANG[currentScript];
+  const list = Array.of();
+  for (let i = 1; i <= anglerSlotCount; i++) {
+    const nameEl = document.getElementById('angName_' + i);
+    if (!nameEl) continue;
+    const styles = Array.of();
+    if (document.getElementById('angStek_' + i).checked) styles.push(t.stStekFull);
+    if (document.getElementById('angTakm_' + i).checked) styles.push(t.stTakmFull);
+    if (document.getElementById('angBolo_' + i).checked) styles.push(t.stBoloFull);
+
+    list.push({
+      name: nameEl.value.trim(),
+      styles: styles,
+      sector: document.getElementById('angSec_' + i).value.trim(),
+      startNum: document.getElementById('angStart_' + i).value.trim(),
+      place: document.getElementById('angPlace_' + i).value.trim(),
+      weight: document.getElementById('angWeight_' + i).value.trim()
+    });
+  }
+  return list;
+}
+
+function fillAnglersToForm(list) {
+  const arr = Array.isArray(list) ? list : Array.of();
+  for (let i = 1; i <= anglerSlotCount; i++) {
+    const item = arr.at(i - 1) || { name: '', styles: Array.of(), sector: '', startNum: '', place: '', weight: '' };
+    const st = Array.isArray(item.styles) ? item.styles : Array.of();
+    document.getElementById('angName_' + i).value = item.name || '';
+    document.getElementById('angStek_' + i).checked = st.includes('Штек') || st.includes('Štek');
+    document.getElementById('angTakm_' + i).checked = st.includes('Такмичарац') || st.includes('Takmičarac');
+    document.getElementById('angBolo_' + i).checked = st.includes('Болоњез') || st.includes('Bolonjez');
+    document.getElementById('angSec_' + i).value = item.sector || '';
+    document.getElementById('angStart_' + i).value = item.startNum || '';
+    document.getElementById('angPlace_' + i).value = item.place || '';
+    document.getElementById('angWeight_' + i).value = item.weight || '';
+  }
+}
+
+function updateTeamLive() {
+  const totalTeams = document.getElementById('inpTotalTeams').value.trim();
+  const teamPlace = document.getElementById('inpTeamPlace').value.trim();
+  let rankTxt = '-';
+  if (teamPlace && totalTeams) rankTxt = teamPlace + '. / ' + totalTeams;
+  else if (teamPlace) rankTxt = teamPlace + '. место';
+  document.getElementById('liveTeamRank').textContent = rankTxt;
+
+  let pts = 0;
+  let wgt = 0;
+  for (let i = 1; i <= anglerSlotCount; i++) {
+    const pEl = document.getElementById('angPlace_' + i);
+    const wEl = document.getElementById('angWeight_' + i);
+    if (pEl && pEl.value) {
+      const pv = parseFloat(String(pEl.value).replace(',', '.'));
+      if (!isNaN(pv)) pts += pv;
+    }
+    if (wEl && wEl.value) {
+      const wv = parseFloat(String(wEl.value).replace(',', '.'));
+      if (!isNaN(wv)) wgt += wv;
+    }
+  }
+  document.getElementById('liveTeamPoints').textContent = pts > 0 ? String(pts) : '0';
+  document.getElementById('liveTeamWeight').textContent = wgt > 0 ? (wgt.toLocaleString('sr-RS') + ' г') : '0 г';
+}
+
+function updateAllSuggestions() {
+  const locs = Array.from(new Set(db.entries.map(e => (e.loc || '').trim()).filter(Boolean)));
+  document.getElementById('locSuggestions').innerHTML = locs.map(l => '<option value="' + l + '">').join('');
+
+  const comps = Array.from(new Set(db.entries.map(e => (e.compName || '').trim()).filter(Boolean)));
+  document.getElementById('compSuggestions').innerHTML = comps.map(c => '<option value="' + c + '">').join('');
+
+  const namesSet = new Set();
+  db.entries.forEach(e => {
+    (e.anglers || Array.of()).forEach(a => {
+      if (a.name && a.name.trim()) namesSet.add(a.name.trim());
+    });
+  });
+  document.getElementById('anglerSuggestions').innerHTML = Array.from(namesSet).map(n => '<option value="' + n + '">').join('');
+}
+
+function resetForm() {
+  const t = LANG[currentScript];
+  buildAnglerSlots(3);
+  document.getElementById('editId').value = '';
+  document.getElementById('inpCompName').value = '';
+  document.getElementById('inpLoc').value = '';
+  document.getElementById('inpTotalTeams').value = '';
+  document.getElementById('inpTeamPlace').value = '';
+  document.getElementById('inpWx').value = '';
+  document.getElementById('inpDate').value = getTodayStr();
+  document.getElementById('inpStart').value = getNowTimeStr();
+  document.getElementById('inpEnd').value = '';
+  document.getElementById('inpBait').value = '';
+  document.getElementById('inpHookBait').value = '';
+  document.getElementById('inpDesc').value = '';
+  document.getElementById('inpNote').value = '';
+  document.getElementById('btnCancelEdit').classList.add('hi');
+  if (activeTab !== 'stat') {
+    document.getElementById('formHeaderTitle').textContent = activeTab === 'liga' ? t.newEntryLiga : t.newEntryKup;
+  }
+  updateTeamLive();
+}
+
+function saveEntry() {
+  const loc = document.getElementById('inpLoc').value.trim();
+  const compName = document.getElementById('inpCompName').value.trim();
+  const dateVal = document.getElementById('inpDate').value || getTodayStr();
+  if (!loc && !compName) {
+    alert('Упишите бар назив такмичења или локацију / воду!');
+    return;
+  }
+
+  const anglers = readAnglersFromForm().filter(a => a.name || a.sector || a.startNum || a.place || a.weight || (a.styles && a.styles.length > 0));
+  let teamPoints = 0;
+  let teamWeight = 0;
+  anglers.forEach(a => {
+    const pv = parseFloat(String(a.place || '').replace(',', '.'));
+    if (!isNaN(pv)) teamPoints += pv;
+    const wv = parseFloat(String(a.weight || '').replace(',', '.'));
+    if (!isNaN(wv)) teamWeight += wv;
+  });
+
+  const editId = document.getElementById('editId').value;
+  const existing = editId ? db.entries.find(x => x.id === editId) : null;
+  const catType = existing ? (existing.type || activeTab) : activeTab;
+
+  const entryObj = {
+    id: editId || String(Date.now()),
+    year: db.currentYear,
+    type: catType,
+    compName: compName || (catType === 'liga' ? 'Лига' : 'Куп'),
+    loc: loc || 'Непозната вода',
+    totalTeams: document.getElementById('inpTotalTeams').value.trim(),
+    teamPlace: document.getElementById('inpTeamPlace').value.trim(),
+    teamPoints: teamPoints,
+    teamWeight: teamWeight,
+    wx: document.getElementById('inpWx').value.trim(),
+    date: dateVal,
+    start: document.getElementById('inpStart').value,
+    end: document.getElementById('inpEnd').value,
+    anglers: anglers,
+    bait: document.getElementById('inpBait').value.trim(),
+    hookBait: document.getElementById('inpHookBait').value.trim(),
+    desc: document.getElementById('inpDesc').value.trim(),
+    note: document.getElementById('inpNote').value.trim()
+  };
+
+  if (editId) {
+    const idx = db.entries.findIndex(x => x.id === editId);
+    if (idx !== -1) db.entries.splice(idx, 1, entryObj);
+  } else {
+    db.entries.unshift(entryObj);
+  }
+
+  saveDb();
+  updateAllSuggestions();
+  resetForm();
+  renderLogs();
+}
+
+function editEntry(id) {
+  const item = db.entries.find(x => x.id === id);
+  if (!item) return;
+  const angs = item.anglers || Array.of();
+  const slotCnt = angs.length < 2 ? 2 : (angs.length > 3 ? 4 : angs.length);
+  buildAnglerSlots(slotCnt);
+  fillAnglersToForm(angs);
+
+  document.getElementById('editId').value = item.id;
+  document.getElementById('inpCompName').value = item.compName || '';
+  document.getElementById('inpLoc').value = item.loc || '';
+  document.getElementById('inpTotalTeams').value = item.totalTeams || '';
+  document.getElementById('inpTeamPlace').value = item.teamPlace || '';
+  document.getElementById('inpWx').value = item.wx || '';
+  document.getElementById('inpDate').value = item.date || getTodayStr();
+  document.getElementById('inpStart').value = item.start || getNowTimeStr();
+  document.getElementById('inpEnd').value = item.end || '';
+  document.getElementById('inpBait').value = item.bait || '';
+  document.getElementById('inpHookBait').value = item.hookBait || '';
+  document.getElementById('inpDesc').value = item.desc || '';
+  document.getElementById('inpNote').value = item.note || '';
+  document.getElementById('btnCancelEdit').classList.remove('hi');
+  document.getElementById('formHeaderTitle').textContent = LANG[currentScript].editEntryTitle;
+  updateTeamLive();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function deleteEntry(id) {
+  if (confirm('Да ли сте сигурни да желите да обришете овај унос?')) {
+    db.entries = db.entries.filter(x => x.id !== id);
+    saveDb();
+    updateAllSuggestions();
+    renderLogs();
+  }
+}
+
+function formatTeamBadgeText(e) {
+  const p = e.teamPlace;
+  const t = e.totalTeams;
+  if (p && t) return p + '. место / од ' + t + ' екипа';
+  if (p) return p + '. место екипно';
+  if (t) return 'Укупно ' + t + ' екипа';
+  return '';
+}
+
+function renderLogs() {
+  const q = (document.getElementById('searchLogs').value || '').trim().toLowerCase();
+  const list = db.entries
+    .filter(e => e.year === db.currentYear && (e.type || 'kup') === activeTab)
+    .filter(e => {
+      if (!q) return true;
+      const angTxt = (e.anglers || Array.of()).map(a => a.name + ' ' + a.sector + ' ' + (a.styles || Array.of()).join(' ')).join(' ');
+      const full = (e.compName + ' ' + e.loc + ' ' + e.bait + ' ' + e.hookBait + ' ' + e.desc + ' ' + e.note + ' ' + angTxt).toLowerCase();
+      return full.includes(q);
+    })
+    .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+  const box = document.getElementById('logsContainer');
+  const catLabel = activeTab === 'liga' ? 'ЛИГА' : 'КУП';
+  if (list.length === 0) {
+    box.innerHTML = '<div class="cd" style="text-align:center; color:#475569; font-weight:700;">Нема сачуваних уноса за ' + catLabel + ' у ' + db.currentYear + '. години.</div>';
+    return;
+  }
+
+  box.innerHTML = list.map(e => {
+    const dur = calcDurationText(e.start, e.end);
+    const rankStr = formatTeamBadgeText(e);
+    const rankBadge = rankStr ? '<span class="pill pill-rank">🏆 ' + rankStr + '</span>' : '';
+    const ptsBadge = (e.teamPoints || e.teamWeight) ? '<span class="pill pill-tm">📊 Бодови: ' + (e.teamPoints || 0) + ' | Улов: ' + Number(e.teamWeight || 0).toLocaleString('sr-RS') + ' г</span>' : '';
+    const timeBadge = (e.start || e.end) ? '<span class="pill pill-tm">⏱️ ' + (e.start || '?') + ' - ' + (e.end || '?') + (dur ? ' (' + dur + ')' : '') + '</span>' : '';
+    const wxBadge = e.wx ? '<span class="pill pill-wx">🌤️ ' + e.wx + '</span>' : '';
+
+    let angHtml = '';
+    if (e.anglers && e.anglers.length > 0) {
+      angHtml = '<table class="angler-mini-tbl"><thead><tr><th>Такмичар</th><th>Сек.</th><th>Бр.</th><th>Плас.</th><th>Грамажа</th><th>Стил</th></tr></thead><tbody>' +
+        e.anglers.map(a =>
+          '<tr>' +
+            '<td>' + (a.name || '-') + '</td>' +
+            '<td>' + (a.sector || '-') + '</td>' +
+            '<td>' + (a.startNum || '-') + '</td>' +
+            '<td><strong>' + (a.place || '-') + '</strong></td>' +
+            '<td><strong>' + (a.weight ? (Number(a.weight).toLocaleString('sr-RS') + ' г') : '-') + '</strong></td>' +
+            '<td>' + ((a.styles && a.styles.length) ? a.styles.join(', ') : '-') + '</td>' +
+          '</tr>'
+        ).join('') +
+        '</tbody></table>';
+    }
+
+    return '<div class="log-card ' + (e.type === 'liga' ? 'liga' : '') + '">' +
+      '<div class="log-hd">' +
+        '<div>' +
+          '<div class="log-loc">' + (e.compName || 'Такмичење') + '</div>' +
+          '<div class="log-sub">🌊 ' + (e.loc || '') + '</div>' +
+          '<div class="log-meta">📅 ' + formatDateSr(e.date) + '</div>' +
+        '</div>' +
+        '<div style="display:flex; gap:5px;">' +
+          '<button class="bt-sm bt-ed" onclick="editEntry(\'' + e.id + '\')">✏️</button>' +
+          '<button class="bt-sm bt-del" onclick="deleteEntry(\'' + e.id + '\')">🗑️</button>' +
+        '</div>' +
+      '</div>' +
+      '<div>' + rankBadge + ptsBadge + timeBadge + wxBadge + '</div>' +
+      angHtml +
+      (e.bait ? '<div class="log-row"><b>🥣 Примама:</b> ' + e.bait + '</div>' : '') +
+      (e.hookBait ? '<div class="log-row"><b>🪱 Мамац:</b> ' + e.hookBait + '</div>' : '') +
+      (e.desc ? '<div class="log-row"><b>🎣 Опис:</b> ' + e.desc + '</div>' : '') +
+      (e.note ? '<div class="log-row"><b>📝 Напомена:</b> ' + e.note + '</div>' : '') +
+    '</div>';
+  }).join('');
+}
+
+function updateStatFilters() {
+  const t = LANG[currentScript];
+  const locSel = document.getElementById('statLocSel');
+  const prevLoc = locSel.value;
+  const locs = Array.from(new Set(db.entries.map(e => (e.loc || '').trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b));
+  locSel.innerHTML = '<option value="ALL">' + t.optLocAll + '</option>' + locs.map(l => '<option value="' + l + '">' + l + '</option>').join('');
+  if (prevLoc && (prevLoc === 'ALL' || locs.includes(prevLoc))) locSel.value = prevLoc;
+
+  const angSel = document.getElementById('statAnglerSel');
+  const prevAng = angSel.value;
+  const namesSet = new Set();
+  db.entries.forEach(e => {
+    (e.anglers || Array.of()).forEach(a => {
+      if (a.name && a.name.trim()) namesSet.add(a.name.trim());
+    });
+  });
+  const names = Array.from(namesSet).sort((a, b) => a.localeCompare(b));
+  angSel.innerHTML = '<option value="ALL">' + t.optAngAll + '</option>' + names.map(n => '<option value="' + n + '">' + n + '</option>').join('');
+  if (prevAng && (prevAng === 'ALL' || names.includes(prevAng))) angSel.value = prevAng;
+}
+
+function getFilteredEntriesForStats() {
+  const catVal = document.getElementById('statCatSel').value;
+  const scope = document.getElementById('statScopeSel').value;
+  const locVal = document.getElementById('statLocSel').value;
+  const angVal = document.getElementById('statAnglerSel').value;
+
+  return db.entries
+    .filter(e => catVal === 'ALL' || (e.type || 'kup') === catVal)
+    .filter(e => scope === 'ALL' || e.year === db.currentYear)
+    .filter(e => locVal === 'ALL' || (e.loc || '').trim().toLowerCase() === locVal.toLowerCase())
+    .filter(e => {
+      if (angVal === 'ALL') return true;
+      return (e.anglers || Array.of()).some(a => (a.name || '').trim().toLowerCase() === angVal.toLowerCase());
+    })
+    .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+}
+
+function computeAnglerStatsMap(entriesList) {
+  const map = {};
+  entriesList.forEach(e => {
+    (e.anglers || Array.of()).forEach(a => {
+      const nm = (a.name || '').trim();
+      if (!nm) return;
+      if (!Reflect.has(map, nm)) {
+        Reflect.set(map, nm, {
+          name: nm,
+          apps: 0,
+          firsts: 0,
+          seconds: 0,
+          thirds: 0,
+          placeSum: 0,
+          placeCnt: 0,
+          bestPlace: 999,
+          totalWeight: 0
+        });
+      }
+      const st = Reflect.get(map, nm);
+      st.apps += 1;
+      const pv = parseFloat(String(a.place || '').replace(',', '.'));
+      if (!isNaN(pv) && pv > 0) {
+        st.placeSum += pv;
+        st.placeCnt += 1;
+        if (pv < st.bestPlace) st.bestPlace = pv;
+        if (pv === 1) st.firsts += 1;
+        else if (pv === 2) st.seconds += 1;
+        else if (pv === 3) st.thirds += 1;
+      }
+      const wv = parseFloat(String(a.weight || '').replace(',', '.'));
+      if (!isNaN(wv) && wv > 0) st.totalWeight += wv;
+    });
+  });
+  return Object.values(map).sort((a, b) => b.apps - a.apps || a.name.localeCompare(b.name));
+}
+
+function renderStats() {
+  const list = getFilteredEntriesForStats();
+  const box = document.getElementById('statResults');
+
+  if (list.length === 0) {
+    box.innerHTML = '<div class="cd" style="text-align:center; color:#475569; font-weight:700;">Нема унетих података за изабрани филтер.</div>';
+    return;
+  }
+
+  let t1 = 0, t2 = 0, t3 = 0, pSum = 0, pCnt = 0, totalW = 0;
+  list.forEach(e => {
+    const tp = parseInt(e.teamPlace, 10);
+    if (!isNaN(tp) && tp > 0) {
+      pSum += tp;
+      pCnt += 1;
+      if (tp === 1) t1 += 1;
+      else if (tp === 2) t2 += 1;
+      else if (tp === 3) t3 += 1;
+    }
+    totalW += Number(e.teamWeight || 0);
+  });
+
+  const avgTeamPlace = pCnt > 0 ? (pSum / pCnt).toFixed(2) : '-';
+  const avgTeamWeight = list.length > 0 ? Math.round(totalW / list.length).toLocaleString('sr-RS') + ' г' : '0 г';
+
+  let html = '<div class="cd" style="border-top: 4px solid #f59e0b;">' +
+    '<div class="sec-title">🏆 Екипни учинак (' + list.length + ' такмичења)</div>' +
+    '<div class="log-row"><b>🥇 1. место:</b> ' + t1 + 'x &nbsp;|&nbsp; <b>🥈 2. место:</b> ' + t2 + 'x &nbsp;|&nbsp; <b>🥉 3. место:</b> ' + t3 + 'x</div>' +
+    '<div class="log-row"><b>📈 Просечан екипни пласман:</b> ' + avgTeamPlace + '</div>' +
+    '<div class="log-row"><b>⚖️ Укупна грамажа екипе:</b> ' + totalW.toLocaleString('sr-RS') + ' г (просек: ' + avgTeamWeight + ')</div>' +
+  '</div>';
+
+  const anglersStats = computeAnglerStatsMap(list);
+  if (anglersStats.length > 0) {
+    html += '<div class="cd">' +
+      '<div class="sec-title">👥 Појединачна статистика такмичара</div>' +
+      '<table class="stat-tbl"><thead><tr><th>Такмичар</th><th>Наст.</th><th>1/2/3</th><th>Прос.</th><th>Укупно г</th><th>Прос. г</th></tr></thead><tbody>' +
+      anglersStats.map(a => {
+        const avgP = a.placeCnt > 0 ? (a.placeSum / a.placeCnt).toFixed(2) : '-';
+        const avgW = a.apps > 0 ? Math.round(a.totalWeight / a.apps).toLocaleString('sr-RS') : '0';
+        return '<tr>' +
+          '<td>' + a.name + '</td>' +
+          '<td>' + a.apps + '</td>' +
+          '<td>' + a.firsts + '/' + a.seconds + '/' + a.thirds + '</td>' +
+          '<td><strong>' + avgP + '</strong></td>' +
+          '<td>' + a.totalWeight.toLocaleString('sr-RS') + '</td>' +
+          '<td>' + avgW + '</td>' +
+        '</tr>';
+      }).join('') +
+      '</tbody></table>' +
+    '</div>';
+  }
+
+  html += list.map(e => {
+    const rankStr = formatTeamBadgeText(e);
+    const catTag = (e.type === 'liga') ? 'ЛИГА' : 'КУП';
+    const angLines = (e.anglers || Array.of()).map(a =>
+      (a.name || '?') + ' (Сек.' + (a.sector || '-') + ', Бр.' + (a.startNum || '-') + ', Плас.' + (a.place || '-') + ', ' + (a.weight || '0') + 'г)'
+    ).join(' • ');
+    return '<div class="cd">' +
+      '<div style="display:flex;justify-content:space-between;font-weight:900;font-size:13.5px;border-bottom:1px solid #cbd5e1;padding-bottom:4px;margin-bottom:5px;">' +
+        '<span>[' + catTag + '] ' + e.compName + ' — ' + e.loc + '</span>' +
+        '<span style="color:#0284c7;">' + formatDateSr(e.date) + '</span>' +
+      '</div>' +
+      (rankStr ? '<div class="log-row"><b>🏆 Пласман:</b> ' + rankStr + ' (Бодови: ' + (e.teamPoints || 0) + ', Улов: ' + Number(e.teamWeight || 0).toLocaleString('sr-RS') + ' г)</div>' : '') +
+      (angLines ? '<div class="log-row" style="font-size:12px;"><b>👥 Екипа:</b> ' + angLines + '</div>' : '') +
+    '</div>';
+  }).join('');
+
+  box.innerHTML = html;
+}
+
+function printReport(mode) {
+  const catVal = document.getElementById('statCatSel').value;
+  const scope = document.getElementById('statScopeSel').value;
+  const locVal = document.getElementById('statLocSel').value;
+  const angVal = document.getElementById('statAnglerSel').value;
+  const catTxt = catVal === 'ALL' ? 'КУП + ЛИГА' : (catVal === 'liga' ? 'ЛИГА' : 'КУП');
+  const scopeTxt = scope === 'ALL' ? 'Све године заједно' : (db.currentYear + '. година');
+
+  let baseEntries = db.entries
+    .filter(e => catVal === 'ALL' || (e.type || 'kup') === catVal)
+    .filter(e => scope === 'ALL' || e.year === db.currentYear)
+    .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+  let title = '';
+  let sub = 'ООСР „Скрапеж“ Пожега • Категорија: ' + catTxt + ' • Период: ' + scopeTxt;
+  let bodyHtml = '';
+
+  if (mode === 'WATER') {
+    if (locVal === 'ALL') {
+      alert('Изаберите конкретну воду у пољу „Вода / Локација“ пре штампе овог извештаја!');
+      return;
+    }
+    const wList = baseEntries.filter(e => (e.loc || '').trim().toLowerCase() === locVal.toLowerCase());
+    title = 'ИЗВЕШТАЈ ПО ВОДИ: ' + locVal;
+    bodyHtml = buildCompsPrintHtml(wList);
+  } else if (mode === 'ANGLER') {
+    if (angVal === 'ALL') {
+      alert('Изаберите конкретног такмичара у пољу „Такмичар“ пре штампе овог извештаја!');
+      return;
+    }
+    title = 'КАРТОН ТАКМИЧАРА: ' + angVal;
+    bodyHtml = buildSingleAnglerPrintHtml(baseEntries, angVal);
+  } else if (mode === 'ALL_COMPS') {
+    title = 'СВА ТАКМИЧЕЊА И ПЛАСМАНИ (' + catTxt + ')';
+    bodyHtml = buildCompsPrintHtml(baseEntries);
+  } else if (mode === 'ALL_ANGLERS') {
+    title = 'КОМПЛЕТНА СТАТИСТИКА СВИХ ТАКМИЧАРА (' + catTxt + ')';
+    bodyHtml = buildAllAnglersPrintHtml(baseEntries);
+  }
+
+  const logoHtml = db.clubLogo ? '<img src="' + db.clubLogo + '" class="prt-logo" alt="Лого">' : '';
+
+  document.title = title;
+  document.getElementById('printArea').innerHTML =
+    '<div class="prt-header">' +
+      '<div><div class="prt-title">' + title + '</div><div class="prt-sub">' + sub + '</div></div>' +
+      logoHtml +
+    '</div>' +
+    bodyHtml;
+
+  window.print();
+}
+
+function buildCompsPrintHtml(list) {
+  if (list.length === 0) return '<p>Нема података за изабрани филтер.</p>';
+  let totalW = 0;
+  list.forEach(e => totalW += Number(e.teamWeight || 0));
+
+  let h = '<div class="prt-box"><strong>Укупно такмичења:</strong> ' + list.length + ' &nbsp;|&nbsp; <strong>Укупан улов екипе:</strong> ' + totalW.toLocaleString('sr-RS') + ' г</div>';
+  list.forEach(e => {
+    const rankStr = formatTeamBadgeText(e) || '-';
+    const catTag = (e.type === 'liga') ? 'ЛИГА' : 'КУП';
+    h += '<div class="prt-comp-block">' +
+      '<div style="display:flex;justify-content:space-between;font-weight:bold;margin-bottom:4px;">' +
+        '<span>' + formatDateSr(e.date) + ' — (' + catTag + ') ' + e.compName + ' — ' + e.loc + '</span>' +
+        '<span>Пласман: ' + rankStr + ' | Бодови: ' + (e.teamPoints || 0) + ' | Укупно: ' + Number(e.teamWeight || 0).toLocaleString('sr-RS') + ' г</span>' +
+      '</div>';
+    if (e.anglers && e.anglers.length > 0) {
+      h += '<table class="prt-table" style="margin-bottom:4px;"><thead><tr><th>Такмичар</th><th>Сектор</th><th>Стартни бр.</th><th>Пласман</th><th>Грамажа (г)</th><th>Стил</th></tr></thead><tbody>' +
+        e.anglers.map(a =>
+          '<tr><td class="left">' + (a.name || '-') + '</td><td>' + (a.sector || '-') + '</td><td>' + (a.startNum || '-') + '</td><td>' + (a.place || '-') + '</td><td>' + (a.weight ? Number(a.weight).toLocaleString('sr-RS') : '-') + '</td><td>' + ((a.styles && a.styles.length) ? a.styles.join(', ') : '-') + '</td></tr>'
+        ).join('') +
+        '</tbody></table>';
+    }
+    if (e.bait || e.hookBait) {
+      h += '<div style="font-size:11px;"><strong>Примама:</strong> ' + (e.bait || '-') + ' &nbsp;|&nbsp; <strong>Мамац:</strong> ' + (e.hookBait || '-') + '</div>';
+    }
+    h += '</div>';
+  });
+  return h;
+}
+
+function buildSingleAnglerPrintHtml(allEntries, anglerName) {
+  const rows = Array.of();
+  let pSum = 0, pCnt = 0, wSum = 0, f1 = 0, f2 = 0, f3 = 0;
+
+  allEntries.forEach(e => {
+    (e.anglers || Array.of()).forEach(a => {
+      if ((a.name || '').trim().toLowerCase() === anglerName.toLowerCase()) {
+        const pv = parseFloat(String(a.place || '').replace(',', '.'));
+        if (!isNaN(pv) && pv > 0) {
+          pSum += pv; pCnt += 1;
+          if (pv === 1) f1++; else if (pv === 2) f2++; else if (pv === 3) f3++;
+        }
+        const wv = parseFloat(String(a.weight || '').replace(',', '.'));
+        if (!isNaN(wv) && wv > 0) wSum += wv;
+        rows.push({ date: e.date, type: e.type, comp: e.compName, loc: e.loc, a: a });
+      }
+    });
+  });
+
+  if (rows.length === 0) return '<p>Нема наступа за овог такмичара.</p>';
+  const avgP = pCnt > 0 ? (pSum / pCnt).toFixed(2) : '-';
+  const avgW = rows.length > 0 ? Math.round(wSum / rows.length).toLocaleString('sr-RS') : '0';
+
+  let h = '<div class="prt-box">' +
+    '<strong>Наступа:</strong> ' + rows.length + ' &nbsp;|&nbsp; ' +
+    '<strong>Постоља (1/2/3):</strong> ' + f1 + ' / ' + f2 + ' / ' + f3 + ' &nbsp;|&nbsp; ' +
+    '<strong>Просечан пласман:</strong> ' + avgP + ' &nbsp;|&nbsp; ' +
+    '<strong>Укупно:</strong> ' + wSum.toLocaleString('sr-RS') + ' г (просек ' + avgW + ' г)' +
+  '</div>';
+
+  h += '<table class="prt-table"><thead><tr><th>Датум</th><th>Такмичење</th><th>Вода</th><th>Сек.</th><th>Бр.</th><th>Пласман</th><th>Грамажа (г)</th><th>Стил</th></tr></thead><tbody>' +
+    rows.map(r => {
+      const catTag = (r.type === 'liga') ? 'ЛИГА' : 'КУП';
+      return '<tr><td>' + formatDateSr(r.date) + '</td><td class="left">(' + catTag + ') ' + r.comp + '</td><td class="left">' + r.loc + '</td><td>' + (r.a.sector || '-') + '</td><td>' + (r.a.startNum || '-') + '</td><td><strong>' + (r.a.place || '-') + '</strong></td><td>' + (r.a.weight ? Number(r.a.weight).toLocaleString('sr-RS') : '-') + '</td><td>' + ((r.a.styles && r.a.styles.length) ? r.a.styles.join(', ') : '-') + '</td></tr>';
+    }).join('') +
+    '</tbody></table>';
+  return h;
+}
+
+function buildAllAnglersPrintHtml(allEntries) {
+  const stats = computeAnglerStatsMap(allEntries);
+  if (stats.length === 0) return '<p>Нема унетих такмичара.</p>';
+
+  return '<table class="prt-table"><thead><tr>' +
+    '<th>Р.бр.</th><th>Такмичар</th><th>Наступа</th><th>1. место</th><th>2. место</th><th>3. место</th><th>Најбољи</th><th>Прос. плас.</th><th>Укупно (г)</th><th>Просек (г)</th>' +
+  '</tr></thead><tbody>' +
+  stats.map((a, idx) => {
+    const avgP = a.placeCnt > 0 ? (a.placeSum / a.placeCnt).toFixed(2) : '-';
+    const bestP = a.bestPlace < 999 ? a.bestPlace : '-';
+    const avgW = a.apps > 0 ? Math.round(a.totalWeight / a.apps).toLocaleString('sr-RS') : '0';
+    return '<tr>' +
+      '<td>' + (idx + 1) + '.</td>' +
+      '<td class="left"><strong>' + a.name + '</strong></td>' +
+      '<td>' + a.apps + '</td>' +
+      '<td>' + a.firsts + '</td>' +
+      '<td>' + a.seconds + '</td>' +
+      '<td>' + a.thirds + '</td>' +
+      '<td>' + bestP + '</td>' +
+      '<td><strong>' + avgP + '</strong></td>' +
+      '<td>' + a.totalWeight.toLocaleString('sr-RS') + '</td>' +
+      '<td>' + avgW + '</td>' +
+    '</tr>';
+  }).join('') +
+  '</tbody></table>';
+}
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && e.target && e.target.classList && e.target.classList.contains('nav-inp')) {
+    if (e.target.tagName === 'TEXTAREA' && e.shiftKey) return;
+    e.preventDefault();
+    const fields = Array.from(document.querySelectorAll('#entrySection .nav-inp')).filter(el => el.offsetParent !== null);
+    const idx = fields.indexOf(e.target);
+    if (idx !== -1 && idx + 1 < fields.length) {
+      const next = fields.at(idx + 1);
+      next.focus();
+      if (next.select && next.tagName === 'INPUT') next.select();
+    }
+  }
+});
+
+const bgThemes = {
+  default: 'linear-gradient(160deg, #06283D 0%, #0E4D64 48%, #1B4332 100%)',
+  sky: 'linear-gradient(160deg, #0369a1 0%, #0284c7 50%, #0d9488 100%)',
+  forest: 'linear-gradient(160deg, #064e3b 0%, #047857 50%, #115e59 100%)',
+  sunset: 'linear-gradient(160deg, #1e1b4b 0%, #7c2d12 55%, #b45309 100%)',
+  night: 'linear-gradient(160deg, #090d16 0%, #1e293b 50%, #0f172a 100%)'
+};
+
+function setCardAlpha(val) {
+  const num = Math.max(10, Math.min(100, Number(val) || 90));
+  document.documentElement.style.setProperty('--card-alpha', (num / 100).toFixed(2));
+  const sl = document.getElementById('alphaSlider');
+  const tx = document.getElementById('alphaValTxt');
+  if (sl) sl.value = num;
+  if (tx) tx.textContent = num + '%';
+  localStorage.setItem('skrapez_card_alpha', String(num));
+}
+
+function applySavedBg() {
+  const bgDiv = document.querySelector('.fishing-bg');
+  const patLayer = document.getElementById('bgPatternLayer');
+  const customImg = localStorage.getItem('skrapez_bg_img');
+  const themeKey = localStorage.getItem('skrapez_bg_theme') || 'default';
+  setCardAlpha(localStorage.getItem('skrapez_card_alpha') || 90);
+  if (customImg) {
+    bgDiv.style.backgroundImage = "linear-gradient(rgba(6, 20, 35, 0.35), rgba(6, 20, 35, 0.45)), url('" + customImg + "')";
+    if (patLayer) patLayer.style.display = 'none';
+  } else {
+    bgDiv.style.backgroundImage = Reflect.get(bgThemes, themeKey) || bgThemes.default;
+    if (patLayer) patLayer.style.display = 'block';
+  }
+}
+
+function setBgTheme(key) {
+  localStorage.removeItem('skrapez_bg_img');
+  localStorage.setItem('skrapez_bg_theme', key);
+  applySavedBg();
+}
+
+function uploadBgPhoto(input) {
+  if (!input.files || !input.files.length) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement('canvas');
+      let w = img.width, h = img.height, maxDim = 1280;
+      if (w > h && w > maxDim) { h = Math.round(h * maxDim / w); w = maxDim; }
+      else if (h > maxDim) { w = Math.round(w * maxDim / h); h = maxDim; }
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      try { localStorage.setItem('skrapez_bg_img', canvas.toDataURL('image/jpeg', 0.8)); applySavedBg(); }
+      catch (err) { alert('Слика је превелика.'); }
+      input.value = '';
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(input.files.item(0));
+}
+
+function getBackupPayload() { return JSON.stringify(db); }
+
+function exportBackup() {
+  const payload = getBackupPayload();
+  document.getElementById('pasteBackupBox').classList.remove('hi');
+  document.getElementById('backupTxtArea').value = payload;
+  try {
+    const blob = new Blob(Array.of(payload), { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'Skrapez_Kup_Liga_Backup_' + db.currentYear + '.txt';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 500);
+  } catch (e) {}
+}
+
+function copyBackupText() {
+  const area = document.getElementById('backupTxtArea');
+  if (!area.value) area.value = getBackupPayload();
+  area.select();
+  area.setSelectionRange(0, 999999);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(area.value).then(() => alert('✅ Backup текст је копиран!'));
+  } else {
+    document.execCommand('copy');
+    alert('✅ Backup текст је копиран!');
+  }
+}
+
+function applyBackupData(parsed) {
+  if (parsed && Array.isArray(parsed.entries)) {
+    db = Object.assign({ years: Array.of('2026'), currentYear: '2026', yearTitles: {}, clubLogo: '', entries: Array.of() }, parsed);
+    saveDb();
+    applyClubLogo();
+    renderYearSelect();
+    updateAllSuggestions();
+    updateStatFilters();
+    renderStats();
+    renderLogs();
+    alert('✅ Подаци су успешно учитани!');
+  } else {
+    alert('⚠️ Неисправан Backup фајл.');
+  }
+}
+
+function importBackup(input) {
+  if (!input.files || !input.files.length) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try { applyBackupData(JSON.parse(String(e.target.result || '').replace(/^\uFEFF/, '').trim())); }
+    catch (err) { alert('⚠️ Грешка при читању фајла.'); }
+    input.value = '';
+  };
+  reader.readAsText(input.files.item(0), 'UTF-8');
+}
+
+function togglePasteBackup() {
+  const box = document.getElementById('pasteBackupBox');
+  box.classList.toggle('hi');
+  if (!box.classList.contains('hi') && !document.getElementById('backupTxtArea').value) {
+    document.getElementById('backupTxtArea').value = getBackupPayload();
+  }
+}
+
+function loadBackupFromText() {
+  try {
+    const txt = (document.getElementById('backupTxtArea').value || '').trim();
+    if (!txt) return;
+    applyBackupData(JSON.parse(txt));
+    document.getElementById('backupTxtArea').value = '';
+    document.getElementById('pasteBackupBox').classList.add('hi');
+  } catch (err) {
+    alert('⚠️ Неисправан текст резервне копије.');
+  }
+}
+
+applySavedBg();
+applyClubLogo();
+renderYearSelect();
+updateAllSuggestions();
+applyUILanguage();
+resetForm();
+renderLogs();
+</script>
+</body>
+</html>
+
