@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Pikado – Baza Takmičara, Statistika, Kalkulator i Štampa</title>
+<style>
+  * {
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+  body {
+    margin: 0;
+    padding: 10px;
+    color: #fff;
+    min-height: 100vh;
+    background-color: #0b0f17;
+    background-image:
+      radial-gradient(circle at 50% 18%, rgba(220, 38, 38, 0.28) 0%, rgba(220, 38, 38, 0.28) 4%, transparent 4.5%),
+      radial-gradient(circle at 50% 18%, rgba(22, 163, 74, 0.26) 4.5%, rgba(22, 163, 74, 0.26) 9%, transparent 9.5%),
+      repeating-radial-gradient(circle at 50% 18%, rgba(255,255,255,0.035) 0px, rgba(255,255,255,0.035) 2px, transparent 2px, transparent 28px),
+      repeating-conic-gradient(from 0deg at 50% 18%, rgba(255,255,255,0.03) 0deg 9deg, rgba(0,0,0,0.3) 9deg 18deg);
+    background-attachment: fixed;
+  }
+  .container {
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  .top-bar, .game-bar, .controls {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 11px 6px;
+    border: 1px solid #3a3f47;
+    border-radius: 8px;
+    background: rgba(30, 34, 42, 0.92);
+    color: #bbb;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+  .tab-btn:active, .ctrl-btn:active, .start-select-btn:active, .pick-btn:active {
+    transform: scale(0.96);
+  }
+  .tab-btn.active {
+    background: #1a73e8;
+    border-color: #4dabf7;
+    color: #fff;
+  }
+  .start-select-btn {
+    flex: 2;
+    padding: 10px 6px;
+    border: 1.5px solid #fbbc04;
+    border-radius: 8px;
+    background: rgba(38, 35, 24, 0.94);
+    color: #fbbc04;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .sound-btn {
+    flex: 1;
+    padding: 10px 6px;
+    border: 1.5px solid #34a853;
+    border-radius: 8px;
+    background: rgba(22, 43, 28, 0.94);
+    color: #51cf66;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .sound-btn.muted {
+    border-color: #666;
+    background: rgba(35, 35, 35, 0.9);
+    color: #aaa;
+  }
+  .ctrl-btn {
+    flex: 1;
+    padding: 10px 4px;
+    border: none;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    color: #fff;
+  }
+  .btn-leg { background: #188038; }
+  .btn-roster { background: #7c3aed; }
+  .btn-reset { background: #d93025; }
+  .btn-print { background: #4b5563; }
+  .scoreboard {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .player-card {
+    flex: 1;
+    background: rgba(24, 28, 36, 0.93);
+    border: 2px solid #343a46;
+    border-radius: 10px;
+    padding: 8px 4px;
+    text-align: center;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+  .player-card.winner {
+    border-color: #34a853;
+    background: rgba(22, 43, 28, 0.96);
+    animation: pulseWin 0.8s ease-in-out infinite alternate;
+  }
+  @keyframes pulseWin {
+    from { transform: scale(1); box-shadow: 0 0 8px rgba(52,168,83,0.4); }
+    to { transform: scale(1.03); box-shadow: 0 0 18px rgba(52,168,83,0.85); }
+  }
+  .avatar-single {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    margin: 0 auto 6px auto;
+    border: 2px solid #4dabf7;
+    background: #232730;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .avatar-single img, .avatar-duo-slot img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .avatar-placeholder {
+    font-size: 10px;
+    color: #cbd5e1;
+    line-height: 1.2;
+    padding: 3px;
+  }
+  .avatar-duo-wrap {
+    display: flex;
+    width: 118px;
+    height: 58px;
+    margin: 0 auto 6px auto;
+    border: 2px solid #4dabf7;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #232730;
+  }
+  .avatar-duo-slot {
+    flex: 1;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .avatar-duo-slot:first-child {
+    border-right: 1.5px solid #4dabf7;
+  }
+  .name-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    margin-bottom: 4px;
+    padding: 0 3px;
+  }
+  .player-name {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid #555;
+    color: #fff;
+    text-align: center;
+    font-size: 12px;
+    font-weight: bold;
+    padding: 3px 0;
+  }
+  .pick-btn {
+    background: #2d3748;
+    border: 1px solid #4dabf7;
+    color: #fff;
+    border-radius: 5px;
+    padding: 3px 5px;
+    font-size: 11px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .duo-names {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 4px;
+    padding: 0 3px;
+  }
+  .duo-slot-box {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .score-big {
+    font-size: 29px;
+    font-weight: 800;
+    color: #4dabf7;
+    line-height: 1.1;
+  }
+  .player-card.winner .score-big {
+    color: #51cf66;
+  }
+  .legs-badge {
+    display: inline-block;
+    margin-top: 4px;
+    background: #2d333f;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: bold;
+    color: #fbbc04;
+  }
+  .table-wrap {
+    background: rgba(24, 28, 36, 0.94);
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid #343a46;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+  th, td {
+    border: 1px solid #343a46;
+    text-align: center;
+    padding: 3px 2px;
+  }
+  th {
+    background: rgba(36, 41, 52, 0.95);
+    font-size: 11px;
+    color: #e2e8f0;
+    padding: 6px 2px;
+  }
+  .round-col {
+    width: 28px;
+    background: rgba(30, 35, 45, 0.95);
+    color: #94a3b8;
+    font-weight: bold;
+    font-size: 11px;
+  }
+  .throw-input {
+    width: 100%;
+    height: 35px;
+    background: #11141a;
+    border: 1px solid #3f4756;
+    border-radius: 4px;
+    color: #fff;
+    font-size: 15px;
+    font-weight: bold;
+    text-align: center;
+    padding: 0;
+  }
+  .throw-input:focus {
+    outline: none;
+    border-color: #fbbc04;
+    background: #1c212b;
+  }
+  .rem-cell {
+    font-size: 13px;
+    font-weight: bold;
+    color: #a5d8ff;
+    background: rgba(20, 24, 31, 0.9);
+  }
+  .bust-text { color: #ff6b6b !important; font-size: 10px; }
+  .win-text { color: #51cf66 !important; }
+  .fx-banner {
+    position: fixed;
+    top: 40%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.5);
+    background: linear-gradient(135deg, #dc2626, #f59e0b);
+    color: #fff;
+    font-size: 34px;
+    font-weight: 900;
+    padding: 14px 30px;
+    border-radius: 16px;
+    border: 3px solid #fff;
+    box-shadow: 0 10px 35px rgba(0,0,0,0.8);
+    z-index: 2000;
+    pointer-events: none;
+    opacity: 0;
+    transition: all 0.25s ease-out;
+  }
+  .fx-banner.show {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.08);
+  }
+  .modal-bg {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    align-items: center;
+    justify-content: center;
+    z-index: 999;
+    padding: 12px;
+  }
+  .modal-box {
+    background: #1c2029;
+    border: 2px solid #4dabf7;
+    border-radius: 12px;
+    padding: 16px;
+    width: 100%;
+    max-width: 440px;
+    max-height: 88vh;
+    overflow-y: auto;
+    text-align: center;
+  }
+  .modal-box h3 {
+    margin: 0 0 12px 0;
+    font-size: 17px;
+    color: #fff;
+  }
+  .mode-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .mode-opt {
+    padding: 14px;
+    font-size: 18px;
+    font-weight: bold;
+    border: none;
+    border-radius: 8px;
+    background: #1a73e8;
+    color: #fff;
+    cursor: pointer;
+  }
+  .new-player-form {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    background: #131720;
+    padding: 8px;
+    border-radius: 8px;
+    border: 1px solid #333;
+    margin-bottom: 12px;
+  }
+  .new-player-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1.5px solid #4dabf7;
+    background: #252b38;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    cursor: pointer;
+    flex-shrink: 0;
+    font-size: 10px;
+    color: #cbd5e1;
+  }
+  .new-player-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .new-player-input {
+    flex: 1;
+    padding: 9px;
+    border-radius: 6px;
+    border: 1px solid #444;
+    background: #1e2430;
+    color: #fff;
+    font-size: 14px;
+  }
+  .btn-add-p {
+    padding: 9px 12px;
+    border: none;
+    border-radius: 6px;
+    background: #188038;
+    color: #fff;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .roster-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 12px;
+    text-align: left;
+  }
+  .roster-item {
+    background: #141821;
+    border: 1px solid #323946;
+    border-radius: 8px;
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .roster-item img {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1.5px solid #4dabf7;
+    flex-shrink: 0;
+  }
+  .roster-no-img {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #252b38;
+    border: 1.5px solid #555;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .roster-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .roster-name {
+    font-weight: bold;
+    font-size: 14px;
+    color: #fff;
+    margin-bottom: 3px;
+  }
+  .roster-stats {
+    font-size: 11px;
+    color: #94a3b8;
+    line-height: 1.35;
+  }
+  .roster-stats span {
+    color: #fbbc04;
+    font-weight: bold;
+  }
+  .roster-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .btn-sm-select {
+    background: #1a73e8;
+    color: #fff;
+    border: none;
+    border-radius: 5px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .btn-sm-del {
+    background: #991b1b;
+    color: #fff;
+    border: none;
+    border-radius: 5px;
+    padding: 4px 8px;
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .modal-close {
+    width: 100%;
+    padding: 10px;
+    border: none;
+    border-radius: 6px;
+    background: #444;
+    color: #fff;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .print-only { display: none; }
+
+  @media print {
+    @page { size: A4 portrait; margin: 10mm; }
+    body {
+      background: #fff !important;
+      background-image: none !important;
+      color: #000 !important;
+      padding: 0;
+    }
+    .no-print, .modal-bg, .fx-banner { display: none !important; }
+    .print-only { display: block !important; }
+    .print-page {
+      width: 100%;
+      page-break-after: always;
+      break-after: page;
+    }
+    .print-page:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+    .print-page h2 {
+      text-align: center;
+      text-transform: uppercase;
+      font-size: 17px;
+      border-bottom: 2px solid #000;
+      padding-bottom: 4px;
+      margin: 0 0 8px 0;
+      color: #000;
+    }
+    .print-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 8px;
+      color: #000;
+    }
+    .print-meta span {
+      border-bottom: 1px solid #000;
+      display: inline-block;
+      min-width: 120px;
+    }
+    .print-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+    .print-table th, .print-table td {
+      border: 1.5px solid #000 !important;
+      color: #000 !important;
+      background: #fff !important;
+      height: 22px;
+      font-size: 12px;
+      padding: 2px;
+      text-align: center;
+    }
+    .print-table th {
+      background: #ececec !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .print-avatar-single {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid #000;
+      display: block;
+      margin: 2px auto;
+    }
+    .print-avatar-duo {
+      display: flex;
+      width: 84px;
+      height: 42px;
+      margin: 2px auto;
+      border: 1px solid #000;
+      overflow: hidden;
+    }
+    .print-avatar-duo img {
+      width: 50%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .print-avatar-duo img:first-child {
+      border-right: 1px solid #000;
+    }
+    .print-sign {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 15px;
+      font-size: 12px;
+      color: #000;
+    }
+    .print-sign div {
+      width: 30%;
+      text-align: center;
+      border-top: 1px solid #000;
+      padding-top: 4px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<input type="file" id="photo-picker" accept="image/*" style="display:none">
+<div class="fx-banner" id="fx-banner">🎯 180!</div>
+
+<div class="container no-print">
+  <div class="top-bar">
+    <button id="tab-single" class="tab-btn active" onclick="switchMode('single')">👤 3 Učesnika</button>
+    <button id="tab-team" class="tab-btn" onclick="switchMode('team')">👥 Ekipno (2+2)</button>
+  </div>
+
+  <div class="game-bar">
+    <button class="start-select-btn" id="btn-start-game" onclick="openGameModal()">
+      🎯 Početak: 901 (Promeni)
+    </button>
+    <button class="sound-btn" id="btn-sound" onclick="toggleSound()">
+      🔊 Zvuk: UKLJ
+    </button>
+  </div>
+
+  <div class="controls">
+    <button class="ctrl-btn btn-leg" onclick="nextLeg()">🏆 Novi Leg</button>
+    <button class="ctrl-btn btn-roster" onclick="openRosterModal(null)">📇 Takmičari / Stat</button>
+    <button class="ctrl-btn btn-reset" onclick="resetAll()">🔄 Reset</button>
+    <button class="ctrl-btn btn-print" onclick="printSheets()">🖨️ Štampaj</button>
+  </div>
+
+  <div class="scoreboard" id="scoreboard"></div>
+
+  <div class="table-wrap">
+    <table id="score-table"></table>
+  </div>
+</div>
+
+<!-- MODAL ZA IZBOR POCETKA IGRE -->
+<div class="modal-bg" id="game-modal">
+  <div class="modal-box">
+    <h3>Izaberi početak igre</h3>
+    <div class="mode-grid">
+      <button class="mode-opt" onclick="setStartScore(301)">301</button>
+      <button class="mode-opt" onclick="setStartScore(501)">501</button>
+      <button class="mode-opt" onclick="setStartScore(701)">701</button>
+      <button class="mode-opt" onclick="setStartScore(901)">901</button>
+    </div>
+    <button class="modal-close" onclick="closeGameModal()">Otkaži</button>
+  </div>
+</div>
+
+<!-- MODAL ZA BAZU TAKMICARA I STATISTIKU -->
+<div class="modal-bg" id="roster-modal">
+  <div class="modal-box">
+    <h3 id="roster-modal-title">📇 Takmičari i Statistika</h3>
+    <div class="new-player-form">
+      <div class="new-player-avatar" id="new-p-avatar" onclick="triggerPhoto('newPlayer', 0, 0)">+ Slika</div>
+      <input class="new-player-input" type="text" id="new-p-name" placeholder="Ime novog takmičara...">
+      <button class="btn-add-p" onclick="addNewRosterPlayer()">+ Dodaj</button>
+    </div>
+    <div class="roster-list" id="roster-list"></div>
+    <button class="modal-close" onclick="closeRosterModal()">Zatvori</button>
+  </div>
+</div>
+
+<!-- DEO ZA STAMPU (2 ODVOJENE A4 STRANE) -->
+<div class="print-only">
+  <div class="print-page">
+    <h2>Pikado Zapisnik – Pojedinačno (3 Učesnika)</h2>
+    <div class="print-meta">
+      <div>Datum: <span></span></div>
+      <div>Igra: <strong id="print-game-s">do 901</strong></div>
+      <div>Legova: <span></span></div>
+    </div>
+    <table class="print-table" id="print-single-table"></table>
+    <div class="print-sign">
+      <div>1. Igrač</div>
+      <div>Zapisničar / Sudija</div>
+      <div>2. i 3. Igrač</div>
+    </div>
+  </div>
+
+  <div class="print-page">
+    <h2>Pikado Zapisnik – Ekipno (2 Ekipe)</h2>
+    <div class="print-meta">
+      <div>Datum: <span></span></div>
+      <div>Kolo: <span></span></div>
+      <div>Igra: <strong id="print-game-t">do 901</strong></div>
+    </div>
+    <table class="print-table" id="print-team-table"></table>
+    <div class="print-sign">
+      <div>Kapiten Ekipe 1</div>
+      <div>Sudija / Zapisničar</div>
+      <div>Kapiten Ekipe 2</div>
+    </div>
+  </div>
+</div>
+<script>
+const MAX_ROUNDS = 25;
+let currentMode = 'single';
+let pendingPhotoTarget = null;
+let pendingNewPlayerImg = '';
+let rosterAssignTarget = null;
+let soundEnabled = true;
+let audioCtx = null;
+
+function playTone(freq, delay, duration, waveType) {
+  if (!audioCtx) return;
+  const now = audioCtx.currentTime + delay;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = waveType || 'sine';
+  osc.frequency.setValueAtTime(freq, now);
+  gain.gain.setValueAtTime(0.18, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(now);
+  osc.stop(now + duration);
+}
+
+function playSound(type) {
+  if (!soundEnabled) return;
+  try {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AC();
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+
+    if (type === 'click') {
+      playTone(620, 0, 0.08, 'sine');
+    } else if (type === 'dart') {
+      playTone(220, 0, 0.10, 'triangle');
+      playTone(110, 0.04, 0.10, 'triangle');
+    } else if (type === 'bust') {
+      playTone(165, 0, 0.18, 'sawtooth');
+      playTone(115, 0.15, 0.25, 'sawtooth');
+    } else if (type === '180') {
+      playTone(523, 0.00, 0.22, 'triangle');
+      playTone(659, 0.09, 0.22, 'triangle');
+      playTone(784, 0.18, 0.22, 'triangle');
+      playTone(1046, 0.27, 0.35, 'triangle');
+    } else if (type === 'win') {
+      playTone(440, 0.00, 0.20, 'triangle');
+      playTone(554, 0.10, 0.20, 'triangle');
+      playTone(659, 0.20, 0.20, 'triangle');
+      playTone(880, 0.30, 0.40, 'triangle');
+    }
+  } catch (e) {}
+}
+
+function showFxBanner(text) {
+  const el = document.getElementById('fx-banner');
+  el.textContent = text;
+  el.classList.add('show');
+  setTimeout(function() {
+    el.classList.remove('show');
+  }, 1300);
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  const btn = document.getElementById('btn-sound');
+  btn.textContent = soundEnabled ? '🔊 Zvuk: UKLJ' : '🔇 Zvuk: ISKLJ';
+  btn.classList.toggle('muted', !soundEnabled);
+  if (soundEnabled) playSound('click');
+}
+function createDefaultState() {
+  return {
+    startScore: 901,
+    roster: new Array(
+      { id: 'p1', name: 'Igrač 1', img: '', stats: { legsPlayed: 0, legsWon: 0, totalPoints: 0, totalThrows: 0, bestThrow: 0, count180: 0 } },
+      { id: 'p2', name: 'Igrač 2', img: '', stats: { legsPlayed: 0, legsWon: 0, totalPoints: 0, totalThrows: 0, bestThrow: 0, count180: 0 } },
+      { id: 'p3', name: 'Igrač 3', img: '', stats: { legsPlayed: 0, legsWon: 0, totalPoints: 0, totalThrows: 0, bestThrow: 0, count180: 0 } },
+      { id: 'p4', name: 'Igrač 4', img: '', stats: { legsPlayed: 0, legsWon: 0, totalPoints: 0, totalThrows: 0, bestThrow: 0, count180: 0 } }
+    ),
+    single: {
+      players: new Array(
+        { rosterId: 'p1', name: 'Igrač 1', img: '' },
+        { rosterId: 'p2', name: 'Igrač 2', img: '' },
+        { rosterId: 'p3', name: 'Igrač 3', img: '' }
+      ),
+      legs: new Array(3).fill(0),
+      throws: Array.from({ length: MAX_ROUNDS }, function() { return new Array(3).fill(''); })
+    },
+    team: {
+      teams: new Array(
+        { teamName: 'Ekipa 1', p1Id: 'p1', p2Id: 'p2', p1Name: 'Igrač 1', p2Name: 'Igrač 2', p1Img: '', p2Img: '' },
+        { teamName: 'Ekipa 2', p1Id: 'p3', p2Id: 'p4', p1Name: 'Igrač 3', p2Name: 'Igrač 4', p1Img: '', p2Img: '' }
+      ),
+      legs: new Array(2).fill(0),
+      throws: Array.from({ length: MAX_ROUNDS }, function() {
+        return new Array(
+          { p1: '', p2: '' },
+          { p1: '', p2: '' }
+        );
+      })
+    }
+  };
+}
+
+let state = createDefaultState();
+
+try {
+  const saved = localStorage.getItem('pikado_app_v8');
+  if (saved) {
+    const parsed = JSON.parse(saved);
+    if (parsed && parsed.single && parsed.team && parsed.roster) {
+      state = parsed;
+      if (!state.startScore) state.startScore = 901;
+    }
+  }
+} catch (e) {}
+
+function saveState() {
+  try {
+    localStorage.setItem('pikado_app_v8', JSON.stringify(state));
+  } catch (e) {}
+}
+
+function findRosterPlayer(id) {
+  if (!id) return null;
+  for (let i = 0; i < state.roster.length; i++) {
+    if (state.roster.item(i) && state.roster.item(i).id === id) return state.roster.item(i);
+  }
+  return null;
+}
+
+function openGameModal() {
+  playSound('click');
+  document.getElementById('game-modal').style.display = 'flex';
+}
+
+function closeGameModal() {
+  playSound('click');
+  document.getElementById('game-modal').style.display = 'none';
+}
+
+function setStartScore(val) {
+  playSound('180');
+  state.startScore = val;
+  state.single.throws = Array.from({ length: MAX_ROUNDS }, function() { return new Array(3).fill(''); });
+  state.team.throws = Array.from({ length: MAX_ROUNDS }, function() {
+    return new Array({ p1: '', p2: '' }, { p1: '', p2: '' });
+  });
+  saveState();
+  closeGameModal();
+  showFxBanner('🎯 IGRA DO ' + val);
+  render();
+}
+function openRosterModal(assignTarget) {
+  playSound('click');
+  rosterAssignTarget = assignTarget;
+  pendingNewPlayerImg = '';
+  document.getElementById('new-p-name').value = '';
+  document.getElementById('new-p-avatar').innerHTML = '+ Slika';
+  document.getElementById('roster-modal-title').textContent = assignTarget
+    ? 'Izaberi takmičara za mesto'
+    : '📇 Baza Takmičara i Statistika';
+  renderRosterList();
+  document.getElementById('roster-modal').style.display = 'flex';
+}
+
+function closeRosterModal() {
+  playSound('click');
+  rosterAssignTarget = null;
+  document.getElementById('roster-modal').style.display = 'none';
+}
+
+function addNewRosterPlayer() {
+  const nameInput = document.getElementById('new-p-name');
+  const cleanName = nameInput.value.trim();
+  if (!cleanName) {
+    alert('Unesi ime takmičara.');
+    return;
+  }
+  playSound('180');
+  const newPlayer = {
+    id: 'p_' + Date.now(),
+    name: cleanName,
+    img: pendingNewPlayerImg,
+    stats: { legsPlayed: 0, legsWon: 0, totalPoints: 0, totalThrows: 0, bestThrow: 0, count180: 0 }
+  };
+  state.roster.push(newPlayer);
+  nameInput.value = '';
+  pendingNewPlayerImg = '';
+  document.getElementById('new-p-avatar').innerHTML = '+ Slika';
+  saveState();
+
+  if (rosterAssignTarget) {
+    assignRosterPlayer(newPlayer.id);
+  } else {
+    renderRosterList();
+  }
+}
+
+function deleteRosterPlayer(id) {
+  if (!confirm('Obrisati ovog takmičara iz baze?')) return;
+  playSound('click');
+  state.roster = state.roster.filter(function(p) { return p.id !== id; });
+  saveState();
+  renderRosterList();
+}
+
+function assignRosterPlayer(rosterId) {
+  const rp = state.roster.find(function(x) { return x.id === rosterId; });
+  if (!rp || !rosterAssignTarget) return;
+  playSound('click');
+
+  if (rosterAssignTarget.mode === 'single') {
+    const pObj = state.single.players.at(rosterAssignTarget.idx);
+    pObj.rosterId = rp.id;
+    pObj.name = rp.name;
+    pObj.img = rp.img;
+  } else {
+    const tObj = state.team.teams.at(rosterAssignTarget.idx);
+    if (rosterAssignTarget.slot === 1) {
+      tObj.p1Id = rp.id;
+      tObj.p1Name = rp.name;
+      tObj.p1Img = rp.img;
+    } else {
+      tObj.p2Id = rp.id;
+      tObj.p2Name = rp.name;
+      tObj.p2Img = rp.img;
+    }
+  }
+  saveState();
+  closeRosterModal();
+  render();
+}
+
+function renderRosterList() {
+  const listEl = document.getElementById('roster-list');
+  if (state.roster.length === 0) {
+    listEl.innerHTML = '<div style="text-align:center;color:#999;padding:12px;">Nema sačuvanih takmičara. Dodaj prvog iznad!</div>';
+    return;
+  }
+  listEl.innerHTML = state.roster.map(function(p) {
+    const st = p.stats || { legsPlayed: 0, legsWon: 0, totalPoints: 0, totalThrows: 0, bestThrow: 0, count180: 0 };
+    const avg = st.totalThrows > 0 ? (st.totalPoints / st.totalThrows).toFixed(1) : '0.0';
+    const avatarHtml = p.img
+      ? '<img src="' + p.img + '" alt="">'
+      : '<div class="roster-no-img">🎯</div>';
+
+    const selectBtn = rosterAssignTarget
+      ? '<button class="btn-sm-select" onclick="assignRosterPlayer(\'' + p.id + '\')">✔ Izaberi</button>'
+      : '';
+
+    return (
+      '<div class="roster-item">' +
+        avatarHtml +
+        '<div class="roster-info">' +
+          '<div class="roster-name">' + p.name + '</div>' +
+          '<div class="roster-stats">' +
+            'Legovi: <span>' + st.legsWon + '/' + st.legsPlayed + '</span> | ' +
+            'Prosek: <span>' + avg + '</span><br>' +
+            'Poeni: <span>' + st.totalPoints + '</span> | ' +
+            'Max: <span>' + st.bestThrow + '</span> | ' +
+            '180: <span>' + st.count180 + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="roster-actions">' +
+          selectBtn +
+          '<button class="btn-sm-del" onclick="deleteRosterPlayer(\'' + p.id + '\')">Obriši</button>' +
+        '</div>' +
+      '</div>'
+    );
+  }).join('');
+}
+
+function triggerPhoto(mode, idx, slot) {
+  playSound('click');
+  pendingPhotoTarget = { mode: mode, idx: idx, slot: slot };
+  const picker = document.getElementById('photo-picker');
+  picker.value = '';
+  picker.click();
+}
+
+document.getElementById('photo-picker').addEventListener('change', function(e) {
+  const file = e.target.files.item(0);
+  if (!file || !pendingPhotoTarget) return;
+
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement('canvas');
+      const size = 160;
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+
+      const minSide = Math.min(img.width, img.height);
+      const sx = (img.width - minSide) / 2;
+      const sy = (img.height - minSide) / 2;
+      ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.75);
+      const t = pendingPhotoTarget;
+
+      if (t.mode === 'newPlayer') {
+        pendingNewPlayerImg = dataUrl;
+        document.getElementById('new-p-avatar').innerHTML = '<img src="' + dataUrl + '" alt="">';
+        return;
+      }
+
+      if (t.mode === 'single') {
+        const pObj = state.single.players.at(t.idx);
+        pObj.img = dataUrl;
+        const rp = state.roster.find(function(x) { return x.id === pObj.rosterId; });
+        if (rp) rp.img = dataUrl;
+      } else {
+        const tObj = state.team.teams.at(t.idx);
+        if (t.slot === 1) {
+          tObj.p1Img = dataUrl;
+          const rp1 = state.roster.find(function(x) { return x.id === tObj.p1Id; });
+          if (rp1) rp1.img = dataUrl;
+        }
+        if (t.slot === 2) {
+          tObj.p2Img = dataUrl;
+          const rp2 = state.roster.find(function(x) { return x.id === tObj.p2Id; });
+          if (rp2) rp2.img = dataUrl;
+        }
+      }
+      saveState();
+      render();
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+});
+function switchMode(mode) {
+  playSound('click');
+  currentMode = mode;
+  document.getElementById('tab-single').classList.toggle('active', mode === 'single');
+  document.getElementById('tab-team').classList.toggle('active', mode === 'team');
+  render();
+}
+
+function updateSingleName(idx, val) {
+  const clean = val || ('Igrač ' + (idx + 1));
+  const pObj = state.single.players.at(idx);
+  pObj.name = clean;
+  const rp = state.roster.find(function(x) { return x.id === pObj.rosterId; });
+  if (rp) rp.name = clean;
+  const th = document.getElementById('th-name-' + idx);
+  if (th) th.textContent = clean;
+  saveState();
+}
+
+function updateTeamField(idx, field, val) {
+  const tObj = state.team.teams.at(idx);
+  tObj[field] = val;
+  if (field === 'p1Name') {
+    const rp1 = state.roster.find(function(x) { return x.id === tObj.p1Id; });
+    if (rp1 && val) rp1.name = val;
+  }
+  if (field === 'p2Name') {
+    const rp2 = state.roster.find(function(x) { return x.id === tObj.p2Id; });
+    if (rp2 && val) rp2.name = val;
+  }
+  const th = document.getElementById('th-name-' + idx);
+  if (th) {
+    th.textContent = (tObj.teamName || 'Ekipa') + ' (' + tObj.p1Name + ' & ' + tObj.p2Name + ')';
+  }
+  saveState();
+}
+
+function handleEnterKey(e, orderIdx) {
+  if (e.key === 'Enter' || e.keyCode === 13) {
+    e.preventDefault();
+    const nextInput = document.querySelector('[data-order="' + (orderIdx + 1) + '"]');
+    if (nextInput) {
+      nextInput.focus();
+      nextInput.select();
+    } else {
+      e.target.blur();
+    }
+  }
+}
+
+function updateSingleThrow(roundIdx, playerIdx, val) {
+  let clean = val.replace(/[^0-9]/g, '');
+  if (clean !== '') {
+    let num = parseInt(clean, 10);
+    if (num > 180) num = 180;
+    clean = num.toString();
+    if (num === 180) {
+      playSound('180');
+      showFxBanner('🔥 180! 🔥');
+    } else {
+      playSound('dart');
+    }
+  }
+  state.single.throws.at(roundIdx).splice(playerIdx, 1, clean);
+  saveState();
+  calculateAndDisplay(true);
+}
+
+function updateTeamThrow(roundIdx, teamIdx, subSlot, val) {
+  let clean = val.replace(/[^0-9]/g, '');
+  if (clean !== '') {
+    let num = parseInt(clean, 10);
+    if (num > 180) num = 180;
+    clean = num.toString();
+    if (num === 180) {
+      playSound('180');
+      showFxBanner('🔥 180! 🔥');
+    } else {
+      playSound('dart');
+    }
+  }
+  const cellObj = state.team.throws.at(roundIdx).at(teamIdx);
+  if (subSlot === 1) {
+    cellObj.p1 = clean;
+  } else {
+    cellObj.p2 = clean;
+  }
+  saveState();
+  calculateAndDisplay(true);
+}
+
+function calculateAndDisplay(fromInput) {
+  const count = currentMode === 'single' ? 3 : 2;
+  let currentScores = new Array(count).fill(state.startScore);
+  let winners = new Array(count).fill(false);
+
+  for (let r = 0; r < MAX_ROUNDS; r++) {
+    for (let p = 0; p < count; p++) {
+      const remCell = document.getElementById('rem-' + r + '-' + p);
+      if (!remCell) continue;
+
+      let hasAny = false;
+      let pts = 0;
+
+      if (currentMode === 'single') {
+        const raw = state.single.throws.at(r).at(p);
+        if (raw !== '' && raw !== null && raw !== undefined) {
+          hasAny = true;
+          pts = parseInt(raw, 10);
+        }
+      } else {
+        const cellObj = state.team.throws.at(r).at(p);
+        const r1 = cellObj ? cellObj.p1 : '';
+        const r2 = cellObj ? cellObj.p2 : '';
+        if ((r1 !== '' && r1 !== null) || (r2 !== '' && r2 !== null)) {
+          hasAny = true;
+          pts = (r1 !== '' ? parseInt(r1, 10) : 0) + (r2 !== '' ? parseInt(r2, 10) : 0);
+        }
+      }
+
+      if (!hasAny) {
+        remCell.textContent = '';
+        remCell.className = 'rem-cell';
+        continue;
+      }
+
+      const nextScore = currentScores.at(p) - pts;
+
+      if (nextScore < 0) {
+        remCell.textContent = 'PREBAČAJ (' + currentScores.at(p) + ')';
+        remCell.className = 'rem-cell bust-text';
+        if (fromInput) playSound('bust');
+      } else if (nextScore === 0) {
+        currentScores.splice(p, 1, 0);
+        winners.splice(p, 1, true);
+        remCell.textContent = '0 🏆';
+        remCell.className = 'rem-cell win-text';
+        if (fromInput) playSound('win');
+      } else {
+        currentScores.splice(p, 1, nextScore);
+        remCell.textContent = nextScore;
+        remCell.className = 'rem-cell';
+      }
+    }
+  }
+
+  for (let p = 0; p < count; p++) {
+    const scoreEl = document.getElementById('big-score-' + p);
+    const cardEl = document.getElementById('card-' + p);
+    if (scoreEl) scoreEl.textContent = currentScores.at(p);
+    if (cardEl) cardEl.classList.toggle('winner', winners.at(p));
+  }
+}
+function recordLegStats(winnerIdx) {
+  if (currentMode === 'single') {
+    for (let p = 0; p < 3; p++) {
+      const pObj = state.single.players.at(p);
+      const rp = state.roster.find(function(x) { return x.id === pObj.rosterId; });
+      if (!rp) continue;
+      if (!rp.stats) rp.stats = { legsPlayed: 0, legsWon: 0, totalPoints: 0, totalThrows: 0, bestThrow: 0, count180: 0 };
+
+      let playedInLeg = false;
+      for (let r = 0; r < MAX_ROUNDS; r++) {
+        const raw = state.single.throws.at(r).at(p);
+        if (raw !== '' && raw !== null) {
+          const val = parseInt(raw, 10);
+          playedInLeg = true;
+          rp.stats.totalPoints += val;
+          rp.stats.totalThrows += 1;
+          if (val > rp.stats.bestThrow) rp.stats.bestThrow = val;
+          if (val === 180) rp.stats.count180 += 1;
+        }
+      }
+      if (playedInLeg || p === winnerIdx) {
+        rp.stats.legsPlayed += 1;
+        if (p === winnerIdx) rp.stats.legsWon += 1;
+      }
+    }
+  } else {
+    for (let t = 0; t < 2; t++) {
+      const tm = state.team.teams.at(t);
+      const rp1 = state.roster.find(function(x) { return x.id === tm.p1Id; });
+      const rp2 = state.roster.find(function(x) { return x.id === tm.p2Id; });
+      let teamPlayed = false;
+
+      for (let r = 0; r < MAX_ROUNDS; r++) {
+        const obj = state.team.throws.at(r).at(t);
+        if (obj && obj.p1 !== '') {
+          const v1 = parseInt(obj.p1, 10);
+          teamPlayed = true;
+          if (rp1) {
+            rp1.stats.totalPoints += v1;
+            rp1.stats.totalThrows += 1;
+            if (v1 > rp1.stats.bestThrow) rp1.stats.bestThrow = v1;
+            if (v1 === 180) rp1.stats.count180 += 1;
+          }
+        }
+        if (obj && obj.p2 !== '') {
+          const v2 = parseInt(obj.p2, 10);
+          teamPlayed = true;
+          if (rp2) {
+            rp2.stats.totalPoints += v2;
+            rp2.stats.totalThrows += 1;
+            if (v2 > rp2.stats.bestThrow) rp2.stats.bestThrow = v2;
+            if (v2 === 180) rp2.stats.count180 += 1;
+          }
+        }
+      }
+      if (teamPlayed || t === winnerIdx) {
+        if (rp1) {
+          rp1.stats.legsPlayed += 1;
+          if (t === winnerIdx) rp1.stats.legsWon += 1;
+        }
+        if (rp2) {
+          rp2.stats.legsPlayed += 1;
+          if (t === winnerIdx) rp2.stats.legsWon += 1;
+        }
+      }
+    }
+  }
+}
+
+function nextLeg() {
+  playSound('click');
+  const count = currentMode === 'single' ? 3 : 2;
+  let winnerIdx = -1;
+
+  for (let p = 0; p < count; p++) {
+    const scoreText = document.getElementById('big-score-' + p).textContent;
+    if (scoreText === '0') winnerIdx = p;
+  }
+
+  if (winnerIdx === -1) {
+    const labelList = currentMode === 'single'
+      ? state.single.players.map(function(pl, i) { return (i + 1) + ' - ' + pl.name; })
+      : state.team.teams.map(function(tm, i) { return (i + 1) + ' - ' + tm.teamName; });
+
+    const choice = prompt('Ko je osvojio leg? Unesi broj:\n' + labelList.join('\n'));
+    const idx = parseInt(choice, 10) - 1;
+    if (idx >= 0 && idx < count) {
+      winnerIdx = idx;
+    } else {
+      return;
+    }
+  }
+
+  recordLegStats(winnerIdx);
+  const curLegs = state[currentMode].legs.at(winnerIdx);
+  state[currentMode].legs.splice(winnerIdx, 1, curLegs + 1);
+  playSound('win');
+  showFxBanner('🏆 LEG UPISAN U STATISTIKU!');
+
+  if (currentMode === 'single') {
+    state.single.throws = Array.from({ length: MAX_ROUNDS }, function() { return new Array(3).fill(''); });
+  } else {
+    state.team.throws = Array.from({ length: MAX_ROUNDS }, function() {
+      return new Array({ p1: '', p2: '' }, { p1: '', p2: '' });
+    });
+  }
+  saveState();
+  render();
+}
+
+function resetAll() {
+  playSound('click');
+  if (!confirm('Resetovati trenutni meč i legove na ' + state.startScore + '? (Sačuvana statistika takmičara ostaje)')) return;
+  const count = currentMode === 'single' ? 3 : 2;
+  state[currentMode].legs = new Array(count).fill(0);
+  if (currentMode === 'single') {
+    state.single.throws = Array.from({ length: MAX_ROUNDS }, function() { return new Array(3).fill(''); });
+  } else {
+    state.team.throws = Array.from({ length: MAX_ROUNDS }, function() {
+      return new Array({ p1: '', p2: '' }, { p1: '', p2: '' });
+    });
+  }
+  saveState();
+  render();
+}
+function render() {
+  document.getElementById('btn-start-game').textContent = '🎯 Početak: ' + state.startScore + ' (Promeni)';
+  const sb = document.getElementById('scoreboard');
+  const tbl = document.getElementById('score-table');
+
+  if (currentMode === 'single') {
+    sb.innerHTML = state.single.players.map(function(pl, i) {
+      const imgContent = pl.img
+        ? '<img src="' + pl.img + '" alt="">'
+        : '<div class="avatar-placeholder">+ Dodaj<br>sliku</div>';
+
+      return (
+        '<div class="player-card" id="card-' + i + '">' +
+          '<div class="avatar-single" onclick="triggerPhoto(\'single\',' + i + ',0)">' + imgContent + '</div>' +
+          '<div class="name-row">' +
+            '<input class="player-name" type="text" value="' + pl.name + '" onchange="updateSingleName(' + i + ', this.value)">' +
+            '<button class="pick-btn" title="Izaberi iz baze" onclick="openRosterModal({mode:\'single\',idx:' + i + ',slot:0})">📇</button>' +
+          '</div>' +
+          '<div class="score-big" id="big-score-' + i + '">' + state.startScore + '</div>' +
+          '<div class="legs-badge">Legovi: ' + state.single.legs.at(i) + '</div>' +
+        '</div>'
+      );
+    }).join('');
+
+    let headerHtml = '<thead><tr><th class="round-col" rowspan="2">#</th>';
+    for (let i = 0; i < 3; i++) {
+      headerHtml += '<th colspan="2" id="th-name-' + i + '">' + state.single.players.at(i).name + '</th>';
+    }
+    headerHtml += '</tr><tr><th>Bačeno</th><th>Ostalo</th><th>Bačeno</th><th>Ostalo</th><th>Bačeno</th><th>Ostalo</th></tr></thead>';
+
+    let bodyHtml = '<tbody>';
+    let orderCounter = 0;
+    for (let r = 0; r < MAX_ROUNDS; r++) {
+      bodyHtml += '<tr><td class="round-col">' + (r + 1) + '</td>';
+      for (let p = 0; p < 3; p++) {
+        const val = state.single.throws.at(r).at(p) || '';
+        bodyHtml +=
+          '<td><input class="throw-input" data-order="' + orderCounter + '" type="tel" inputmode="numeric" maxlength="3" value="' + val + '" onkeydown="handleEnterKey(event,' + orderCounter + ')" oninput="updateSingleThrow(' + r + ',' + p + ', this.value)"></td>' +
+          '<td class="rem-cell" id="rem-' + r + '-' + p + '"></td>';
+        orderCounter++;
+      }
+      bodyHtml += '</tr>';
+    }
+    bodyHtml += '</tbody>';
+    tbl.innerHTML = headerHtml + bodyHtml;
+  } else {
+    sb.innerHTML = state.team.teams.map(function(tm, i) {
+      const img1 = tm.p1Img
+        ? '<img src="' + tm.p1Img + '" alt="">'
+        : '<div class="avatar-placeholder">+ 1.<br>igrač</div>';
+      const img2 = tm.p2Img
+        ? '<img src="' + tm.p2Img + '" alt="">'
+        : '<div class="avatar-placeholder">+ 2.<br>igrač</div>';
+
+      return (
+        '<div class="player-card" id="card-' + i + '">' +
+          '<div class="avatar-duo-wrap">' +
+            '<div class="avatar-duo-slot" onclick="triggerPhoto(\'team\',' + i + ',1)">' + img1 + '</div>' +
+            '<div class="avatar-duo-slot" onclick="triggerPhoto(\'team\',' + i + ',2)">' + img2 + '</div>' +
+          '</div>' +
+          '<input class="player-name" type="text" value="' + tm.teamName + '" onchange="updateTeamField(' + i + ',\'teamName\', this.value)">' +
+          '<div class="duo-names">' +
+            '<div class="duo-slot-box">' +
+              '<input class="player-name" type="text" value="' + tm.p1Name + '" onchange="updateTeamField(' + i + ',\'p1Name\', this.value)">' +
+              '<button class="pick-btn" onclick="openRosterModal({mode:\'team\',idx:' + i + ',slot:1})">📇</button>' +
+            '</div>' +
+            '<div class="duo-slot-box">' +
+              '<input class="player-name" type="text" value="' + tm.p2Name + '" onchange="updateTeamField(' + i + ',\'p2Name\', this.value)">' +
+              '<button class="pick-btn" onclick="openRosterModal({mode:\'team\',idx:' + i + ',slot:2})">📇</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="score-big" id="big-score-' + i + '">' + state.startScore + '</div>' +
+          '<div class="legs-badge">Legovi: ' + state.team.legs.at(i) + '</div>' +
+        '</div>'
+      );
+    }).join('');
+
+    let headerHtml = '<thead><tr><th class="round-col" rowspan="2">#</th>';
+    for (let i = 0; i < 2; i++) {
+      const tm = state.team.teams.at(i);
+      headerHtml += '<th colspan="3" id="th-name-' + i + '">' + tm.teamName + ' (' + tm.p1Name + ' & ' + tm.p2Name + ')</th>';
+    }
+    headerHtml += '</tr><tr>';
+    for (let i = 0; i < 2; i++) {
+      const tm = state.team.teams.at(i);
+      headerHtml += '<th>' + tm.p1Name + '</th><th>' + tm.p2Name + '</th><th>Ostalo</th>';
+    }
+    headerHtml += '</tr></thead>';
+
+    let bodyHtml = '<tbody>';
+    let orderCounter = 0;
+    for (let r = 0; r < MAX_ROUNDS; r++) {
+      bodyHtml += '<tr><td class="round-col">' + (r + 1) + '</td>';
+      for (let t = 0; t < 2; t++) {
+        const cellObj = state.team.throws.at(r).at(t) || { p1: '', p2: '' };
+        bodyHtml +=
+          '<td><input class="throw-input" data-order="' + orderCounter + '" type="tel" inputmode="numeric" maxlength="3" value="' + cellObj.p1 + '" onkeydown="handleEnterKey(event,' + orderCounter + ')" oninput="updateTeamThrow(' + r + ',' + t + ',1, this.value)"></td>';
+        orderCounter++;
+        bodyHtml +=
+          '<td><input class="throw-input" data-order="' + orderCounter + '" type="tel" inputmode="numeric" maxlength="3" value="' + cellObj.p2 + '" onkeydown="handleEnterKey(event,' + orderCounter + ')" oninput="updateTeamThrow(' + r + ',' + t + ',2, this.value)"></td>';
+        orderCounter++;
+        bodyHtml += '<td class="rem-cell" id="rem-' + r + '-' + t + '"></td>';
+      }
+      bodyHtml += '</tr>';
+    }
+    bodyHtml += '</tbody>';
+    tbl.innerHTML = headerHtml + bodyHtml;
+  }
+
+  calculateAndDisplay(false);
+}
+function buildPrintTables() {
+  document.getElementById('print-game-s').textContent = 'do ' + state.startScore;
+  document.getElementById('print-game-t').textContent = 'do ' + state.startScore;
+
+  let sHead = '<thead><tr><th style="width:45px" rowspan="2">Krug</th>';
+  state.single.players.forEach(function(pl) {
+    const imgHtml = pl.img ? '<img class="print-avatar-single" src="' + pl.img + '">' : '';
+    sHead += '<th colspan="2">' + imgHtml + pl.name + '</th>';
+  });
+  sHead += '</tr><tr><th>Bačeno</th><th>Ostalo</th><th>Bačeno</th><th>Ostalo</th><th>Bačeno</th><th>Ostalo</th></tr></thead>';
+
+  let sBody = '<tbody><tr><td><strong>START</strong></td><td>—</td><td><strong>' + state.startScore + '</strong></td><td>—</td><td><strong>' + state.startScore + '</strong></td><td>—</td><td><strong>' + state.startScore + '</strong></td></tr>';
+  for (let i = 1; i <= 20; i++) {
+    sBody += '<tr><td>' + i + '</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>';
+  }
+  sBody += '<tr><td><strong>LEGOVI</strong></td><td colspan="2"></td><td colspan="2"></td><td colspan="2"></td></tr></tbody>';
+  document.getElementById('print-single-table').innerHTML = sHead + sBody;
+
+  let tHead = '<thead><tr><th style="width:45px" rowspan="2">Krug</th>';
+  state.team.teams.forEach(function(tm) {
+    let duoHtml = '';
+    if (tm.p1Img || tm.p2Img) {
+      const i1 = tm.p1Img ? '<img src="' + tm.p1Img + '">' : '<span></span>';
+      const i2 = tm.p2Img ? '<img src="' + tm.p2Img + '">' : '<span></span>';
+      duoHtml = '<div class="print-avatar-duo">' + i1 + i2 + '</div>';
+    }
+    tHead += '<th colspan="3">' + duoHtml + tm.teamName + '<br><small>(' + tm.p1Name + ' & ' + tm.p2Name + ')</small></th>';
+  });
+  tHead += '</tr><tr>';
+  state.team.teams.forEach(function(tm) {
+    tHead += '<th>' + tm.p1Name + '</th><th>' + tm.p2Name + '</th><th>Ostalo</th>';
+  });
+  tHead += '</tr></thead>';
+
+  let tBody = '<tbody><tr><td><strong>START</strong></td><td>—</td><td>—</td><td><strong>' + state.startScore + '</strong></td><td>—</td><td>—</td><td><strong>' + state.startScore + '</strong></td></tr>';
+  for (let i = 1; i <= 20; i++) {
+    tBody += '<tr><td>' + i + '</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>';
+  }
+  tBody += '<tr><td><strong>LEGOVI</strong></td><td colspan="3"></td><td colspan="3"></td></tr></tbody>';
+  document.getElementById('print-team-table').innerHTML = tHead + tBody;
+}
+
+function printSheets() {
+  playSound('click');
+  buildPrintTables();
+  window.print();
+}
+
+render();
+</script>
+</body>
+</html>
